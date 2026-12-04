@@ -4238,10 +4238,21 @@ a.mobile-list-card__chip:focus {
     color: #1a1a1a;
 }
 
-.salida-bl__parties,
-.salida-bl__signs {
+.salida-bl__tipo {
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 0.4em 0.65em;
+}
+
+.salida-bl__parties {
     display: grid;
     grid-template-columns: 1fr 1fr;
+}
+
+.salida-bl__signs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
 }
 
 .salida-bl__party,
@@ -4632,8 +4643,7 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
 
 @media (max-width: 767.98px) {
     .salida-bl__mast,
-    .salida-bl__parties,
-    .salida-bl__signs {
+    .salida-bl__parties {
         grid-template-columns: 1fr;
     }
 
@@ -4656,8 +4666,7 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
         border-bottom: 0;
     }
 
-    .salida-bl__party + .salida-bl__party,
-    .salida-bl__sign + .salida-bl__sign {
+    .salida-bl__party + .salida-bl__party {
         border-left: 0;
         border-top: 1px solid #1a1a1a;
     }
@@ -4681,6 +4690,11 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
     }
 }
 
+@page salida-nota {
+    size: A4 portrait;
+    margin: 8mm;
+}
+
 @media print {
     .salida-bl {
         width: auto;
@@ -4692,11 +4706,62 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
         break-inside: auto;
     }
 
+    .salida-bl.salida-bl--nota {
+        page: salida-nota;
+        width: 100%;
+        min-height: 270mm;
+    }
+
+    .salida-bl__mast {
+        grid-template-columns: 1fr auto;
+    }
+
+    .salida-bl__parties {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .salida-bl__signs {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .salida-bl__meta {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .salida-bl__meta--4 {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .salida-bl__cell {
+        border-right: 1px solid #bfbfbf;
+        border-bottom: 0;
+    }
+
+    .salida-bl__cell:last-child {
+        border-right: 0;
+        border-bottom: 0;
+    }
+
+    .salida-bl__party + .salida-bl__party,
+    .salida-bl__sign + .salida-bl__sign {
+        border-left: 1px solid #1a1a1a;
+        border-top: 0;
+    }
+
+    .salida-bl__lines {
+        overflow: visible;
+    }
+
+    .salida-bl__grid {
+        min-width: 0;
+    }
+
     .salida-bl__mast,
     .salida-bl__meta,
     .salida-bl__parties,
     .salida-bl__section-label,
     .salida-bl__notes,
+    .salida-bl__signs,
     .salida-bl__foot,
     .salida-bl__grid tr {
         break-inside: avoid;

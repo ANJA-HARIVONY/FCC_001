@@ -125,7 +125,7 @@ def instalaciones_nueva():
 @admin_required
 def instalaciones_detalle(instalacion_id):
     instalacion = _instalacion_or_404(instalacion_id)
-    return render_template('instalaciones/detalle.html', instalacion=instalacion)
+    return render_template('materiales/salida_detalle.html', instalacion=instalacion)
 
 
 @app.route('/instalaciones/<int:instalacion_id>/modificar', methods=['GET', 'POST'])

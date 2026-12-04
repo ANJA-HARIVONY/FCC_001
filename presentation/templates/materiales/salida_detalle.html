@@ -1,10 +1,331 @@
 {% extends "base.html" %}
-{% block title %}Salida #{{ salida.id }}{% endblock %}
 
-{% block page_icon %}<i class="fas fa-dolly" aria-hidden="true"></i>{% endblock %}
-{% block page_title %}Salida #{{ salida.id }}{% endblock %}
-{% block page_subtitle %}Nota de entrega{% endblock %}
+{% macro nota_entrega(salida=None, instalacion=None) %}
+{% set doc = salida if salida else instalacion %}
+{% set lineas = salida.lineas if salida else (instalacion.lineas_material if instalacion else []) %}
+{% set total_cantidad = lineas|sum(attribute='cantidad') %}
+{% set salida_tipo_badge = {
+    'uso_interno': 'bg-success',
+    'incidencia': 'bg-warning text-dark',
+    'instalacion': 'bg-primary'
+} %}
+<article class="salida-bl salida-bl--nota" aria-label="{{ _('Instalación') if instalacion else 'Nota de entrega' }}">
+    <header class="salida-bl__mast">
+        <div class="salida-bl__brand">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CONNEXIA" class="salida-bl__logo">
+            <div>
+                <p class="salida-bl__brand-line">Departamento técnico</p>
+            </div>
+        </div>
+    </header>
+
+    <div class="salida-bl__meta salida-bl__meta--4">
+        {% if salida %}
+        <div class="salida-bl__cell">
+            <span class="salida-bl__k">Tipo de salida</span>
+            <span class="salida-bl__v">
+                <span class="badge salida-bl__tipo {{ salida_tipo_badge.get(salida.tipo_salida, 'bg-secondary') }}">{{ SALIDA_TIPO_LABELS.get(salida.tipo_salida, salida.tipo_salida) }}</span>
+            </span>
+        </div>
+        <div class="salida-bl__cell">
+            <span class="salida-bl__k">Fecha de registro</span>
+            <span class="salida-bl__v">{{ salida.fecha_registro.strftime('%d/%m/%Y %H:%M') if salida.fecha_registro else '—' }}</span>
+        </div>
+        <div class="salida-bl__cell">
+            <span class="salida-bl__k">Estado</span>
+            <span class="salida-bl__v">
+                {% if salida.estado == 'modificada' %}
+                <span class="badge bg-warning text-dark">{{ SALIDA_ESTADO_LABELS.get(salida.estado, salida.estado) }}</span>
+                {% else %}
+                <span class="badge bg-success">{{ SALIDA_ESTADO_LABELS.get(salida.estado, salida.estado) }}</span>
+                {% endif %}
+            </span>
+        </div>
+        <div class="salida-bl__cell">
+            <span class="salida-bl__k">{{ _('Instalación') }}</span>
+            <span class="salida-bl__v">
+                {% if salida.instalacion %}
+                <a class="salida-bl__link" href="{{ url_for('instalaciones_detalle', instalacion_id=salida.instalacion.id) }}">#{{ salida.instalacion.id }}</a>
+                {% else %}
+                —
+                {% endif %}
+            </span>
+        </div>
+        {% elif instalacion %}
+        <div class="salida-bl__cell">
+            <span class="salida-bl__k">{{ _('Tipo') }}</span>
+            <span class="salida-bl__v">
+                {% set s = instalacion %}
+                {% set nota_tipo = true %}
+                {% include 'instalaciones/_tipo_badge.html' %}
+            </span>
+        </div>
+        <div class="salida-bl__cell">
+            <span class="salida-bl__k">Fecha de registro</span>
+            <span class="salida-bl__v">{{ instalacion.fecha_registro.strftime('%d/%m/%Y %H:%M') if instalacion.fecha_registro else '—' }}</span>
+        </div>
+        <div class="salida-bl__cell">
+            <span class="salida-bl__k">{{ _('Estado') }}</span>
+            <span class="salida-bl__v">
+                {% set s = instalacion %}
+                {% include 'instalaciones/_estado_badge.html' %}
+            </span>
+        </div>
+        <div class="salida-bl__cell">
+            <span class="salida-bl__k">{{ _('Fecha') }}</span>
+            <span class="salida-bl__v">{{ instalacion.fecha.strftime('%d/%m/%Y') }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="salida-bl__parties">
+        <section class="salida-bl__party">
+            <h3 class="salida-bl__party-title">CLIENTE</h3>
+            {% if instalacion %}
+            {% if instalacion.client %}
+            <p class="salida-bl__party-name">
+                <a class="salida-bl__link" href="{{ url_for('fiche_client', id=instalacion.client.id) }}">{{ instalacion.client.nom }}</a>
+            </p>
+            {% else %}
+            <p class="salida-bl__party-name">—</p>
+            {% endif %}
+            {% if instalacion.sitio %}
+            <p class="salida-bl__party-line">{{ instalacion.sitio.adresse }}</p>
+            <p class="salida-bl__party-line">
+                {{ instalacion.sitio.ville }}{% if instalacion.client and instalacion.client.ciudad_row %} · {{ instalacion.client.ciudad_row.nombre }}{% endif %}
+                {% if not instalacion.sitio.activo %}
+                <span class="badge bg-secondary">{{ _('Dirección anterior') }}</span>
+                {% endif %}
+            </p>
+            {% if instalacion.sitio.google_maps_url %}
+            <p class="salida-bl__party-line salida-bl__screen">
+                <a class="salida-bl__link" href="{{ instalacion.sitio.google_maps_url }}" target="_blank" rel="noopener">
+                    <i class="fas fa-external-link-alt" aria-hidden="true"></i> {{ _('Ver en Google Maps') }}
+                </a>
+            </p>
+            {% endif %}
+            {% else %}
+            <p class="salida-bl__party-line">—</p>
+            {% endif %}
+            {% if instalacion.client and instalacion.client.telephone %}
+            <p class="salida-bl__party-line">Tel. {{ instalacion.client.telephone }}</p>
+            {% endif %}
+            {% if instalacion.tipo == 'traslado' and instalacion.sitio_origen %}
+            <p class="salida-bl__party-line"><strong>{{ _('Dirección de origen') }}:</strong> {{ instalacion.sitio_origen.adresse }} — {{ instalacion.sitio_origen.ville }}</p>
+            {% endif %}
+            {% elif salida and salida.client %}
+            <p class="salida-bl__party-name">
+                <a class="salida-bl__link" href="{{ url_for('fiche_client', id=salida.client.id) }}">{{ salida.client.nom }}</a>
+            </p>
+            <p class="salida-bl__party-line">{{ salida.client.adresse }}</p>
+            <p class="salida-bl__party-line">{{ salida.client.ville }}{% if salida.client.ciudad_row %} · {{ salida.client.ciudad_row.nombre }}{% endif %}</p>
+            <p class="salida-bl__party-line">Tel. {{ salida.client.telephone }}</p>
+            {% elif salida and salida.tipo_salida == 'uso_interno' %}
+            <p class="salida-bl__party-name">Uso interno</p>
+            <p class="salida-bl__party-line">Sin cliente</p>
+            {% elif salida %}
+            <p class="salida-bl__party-name">Uso general</p>
+            {% endif %}
+        </section>
+        <section class="salida-bl__party">
+            <h3 class="salida-bl__party-title">TECNICO</h3>
+            <p class="salida-bl__party-name">{{ doc.tecnico.nom if doc and doc.tecnico else '—' }}</p>
+            {% if doc and doc.tecnico and doc.tecnico.telephone %}
+            <p class="salida-bl__party-line">Tel. {{ doc.tecnico.telephone }}</p>
+            {% endif %}
+            {% if doc and doc.tecnico %}
+            <p class="salida-bl__party-line">{{ doc.tecnico.ciudad.nombre if doc.tecnico.ciudad else '—' }} / {{ doc.tecnico.agencia.nombre if doc.tecnico.agencia else '—' }}</p>
+            {% endif %}
+        </section>
+    </div>
+
+    {% if instalacion %}
+    <div class="salida-bl__section-label">
+        <h3 class="salida-bl__party-title">{{ _('Material entregado') }}</h3>
+        <a href="{{ url_for('materiales_salida_nueva', tipo='instalacion', instalacion=instalacion.id) }}" class="btn btn-primary btn-sm salida-bl__screen">
+            <i class="fas fa-plus me-1" aria-hidden="true"></i>{{ _('Añadir material') }}
+        </a>
+    </div>
+    {% endif %}
+    <div class="salida-bl__lines">
+        <table class="salida-bl__grid">
+            <thead>
+                <tr>
+                    <th class="salida-bl__col-n">N.º</th>
+                    <th>{{ _('Material') }}</th>
+                    <th>{{ _('Modelo') }}</th>
+                    <th class="salida-bl__col-qty">{{ _('Cantidad') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if lineas %}
+                {% for linea in lineas %}
+                <tr>
+                    <td class="salida-bl__col-n">{{ loop.index }}</td>
+                    <td>{{ linea.material.nombre if linea.material else '—' }}</td>
+                    <td>{{ linea.material.modelo if linea.material and linea.material.modelo else '—' }}</td>
+                    <td class="salida-bl__col-qty">{{ linea.cantidad }}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="4" class="salida-bl__empty">{% if instalacion %}{{ _('No hay salidas de material para esta instalación.') }}{% else %}No hay líneas de material.{% endif %}</td>
+                </tr>
+                {% endif %}
+            </tbody>
+            {% if lineas %}
+            <tfoot>
+                <tr>
+                    <td colspan="3" class="salida-bl__total-label">{{ _('Total') }}</td>
+                    <td class="salida-bl__col-qty">{{ total_cantidad }}</td>
+                </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+        {% if instalacion and instalacion.salidas %}
+        <p class="salida-bl__salida-links salida-bl__screen">
+            {% for salida_vinculada in instalacion.salidas %}
+            <a class="salida-bl__link" href="{{ url_for('materiales_salida_detalle', salida_id=salida_vinculada.id) }}">{{ _('Ver') }} #{{ salida_vinculada.id }}</a>{% if not loop.last %} · {% endif %}
+            {% endfor %}
+        </p>
+        {% endif %}
+    </div>
+
+    {% if instalacion and instalacion.tipo == 'traslado' %}
+    <div class="salida-bl__section-label">
+        <h3 class="salida-bl__party-title">{{ _('Material existente del traslado') }}</h3>
+    </div>
+    <div class="salida-bl__lines">
+        <table class="salida-bl__grid">
+            <thead>
+                <tr>
+                    <th class="salida-bl__col-n">N.º</th>
+                    <th>{{ _('Material') }}</th>
+                    <th>{{ _('Modelo') }}</th>
+                    <th class="salida-bl__col-qty">{{ _('Cantidad') }}</th>
+                    <th>{{ _('Acción') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if instalacion.lineas_traslado %}
+                {% for linea in instalacion.lineas_traslado %}
+                <tr>
+                    <td class="salida-bl__col-n">{{ loop.index }}</td>
+                    <td>{{ linea.material.nombre if linea.material else '—' }}</td>
+                    <td>{{ linea.material.modelo if linea.material and linea.material.modelo else '—' }}</td>
+                    <td class="salida-bl__col-qty">{{ linea.cantidad }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-success' if linea.accion == 'reutilizado' else 'bg-secondary' }}">
+                            {{ TRASLADO_ACCION_LABELS.get(linea.accion, linea.accion) }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr>
+                    <td colspan="5" class="salida-bl__empty">{{ _('No se indicó material reutilizado ni retirado.') }}</td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <section class="salida-bl__notes">
+        <h3 class="salida-bl__party-title">{{ _('Observaciones') }}</h3>
+        {% if doc and doc.observaciones %}
+        <p class="salida-bl__notes-text">{{ doc.observaciones }}</p>
+        {% else %}
+        <p class="salida-bl__notes-text salida-bl__notes-text--empty">—</p>
+        {% endif %}
+    </section>
+
+    <div class="salida-bl__signs">
+        <section class="salida-bl__sign">
+            <h3 class="salida-bl__party-title">Entregado por</h3>
+            <p class="salida-bl__party-line"></p>
+            <p class="salida-bl__sign-line">Firma</p>
+        </section>
+        <section class="salida-bl__sign">
+            <h3 class="salida-bl__party-title">Recibido por</h3>
+            <p class="salida-bl__party-line">{{ doc.tecnico.nom if doc and doc.tecnico else '—' }}</p>
+            <p class="salida-bl__sign-line">Firma</p>
+        </section>
+        <section class="salida-bl__sign">
+            <h3 class="salida-bl__party-title">Autorizado por</h3>
+            <p class="salida-bl__party-line">
+                {% if doc and doc.registrado_por %}
+                {{ doc.registrado_por.nom }}
+                {% else %}
+                --
+                {% endif %}
+            </p>
+            <p class="salida-bl__sign-line">Firma</p>
+        </section>
+    </div>
+
+    <footer class="salida-bl__foot">
+        <span>Registrado: {{ doc.fecha_registro.strftime('%d/%m/%Y %H:%M') if doc and doc.fecha_registro else '—' }}{% if doc and doc.registrado_por %} por {{ doc.registrado_por.nom }}{% endif %}</span>
+        {% if doc and doc.fecha_modificacion %}
+        <span>Última modificación: {{ doc.fecha_modificacion.strftime('%d/%m/%Y %H:%M') }}{% if doc.modificado_por %} por {{ doc.modificado_por.nom }}{% endif %}</span>
+        {% endif %}
+        {% if instalacion and instalacion.terminada_le %}
+        <span>{{ _('Terminada el') }}: {{ instalacion.terminada_le.strftime('%d/%m/%Y %H:%M') }}{% if instalacion.terminada_por %} — {{ instalacion.terminada_por.nom }}{% endif %}</span>
+        {% endif %}
+    </footer>
+</article>
+{% endmacro %}
+
+{% block title %}{% set ficha = instalacion if instalacion is defined and instalacion else none %}{% if ficha %}{{ _('Instalación') }} #{{ ficha.id }}{% else %}Salida #{{ salida.id }}{% endif %}{% endblock %}
+
+{% block page_icon %}{% set ficha = instalacion if instalacion is defined and instalacion else none %}{% if ficha %}<i class="fas fa-building" aria-hidden="true"></i>{% else %}<i class="fas fa-dolly" aria-hidden="true"></i>{% endif %}{% endblock %}
+{% block page_title %}{% set ficha = instalacion if instalacion is defined and instalacion else none %}{% if ficha %}{{ _('Instalación') }} #{{ ficha.id }}{% else %}Salida #{{ salida.id }}{% endif %}{% endblock %}
+{% block page_subtitle %}{% set ficha = instalacion if instalacion is defined and instalacion else none %}{% if ficha %}{{ ficha.client.nom if ficha.client else '' }}{% else %}Nota de entrega{% endif %}{% endblock %}
 {% block page_actions %}
+{% set ficha = instalacion if instalacion is defined and instalacion else none %}
+{% if ficha %}
+<a href="{{ url_for('instalaciones_hub') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ _('Volver') }}
+</a>
+{% set s = ficha %}
+<button type="button" class="btn btn-outline-success btn-sm"
+        {% include 'instalaciones/_copy_attrs.html' %}
+        onclick="copierInstalacion(this)"
+        title="{{ _('Copiar información') }}">
+    <i class="fas fa-copy me-1" aria-hidden="true"></i>{{ _('Copiar información') }}
+</button>
+<button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
+    <i class="fas fa-print me-1" aria-hidden="true"></i>{{ _('Imprimir') }}
+</button>
+<a href="{{ url_for('instalaciones_modificar', instalacion_id=ficha.id) }}" class="btn btn-outline-primary btn-sm">
+    <i class="fas fa-edit me-1" aria-hidden="true"></i>{{ _('Modificar') }}
+</a>
+{% if ficha.estado == 'en_curso' %}
+<form method="POST" action="{{ url_for('instalaciones_terminar', instalacion_id=ficha.id) }}" class="d-inline"
+      onsubmit='return confirm({{ _("¿Marcar la instalación como terminada?")|tojson }});'>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-success btn-sm">
+        <i class="fas fa-check-circle me-1" aria-hidden="true"></i>{{ _('Terminar') }}
+    </button>
+</form>
+{% elif current_user.is_admin() %}
+<form method="POST" action="{{ url_for('instalaciones_reabrir', instalacion_id=ficha.id) }}" class="d-inline"
+      onsubmit='return confirm({{ _("¿Reabrir la instalación?")|tojson }});'>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-outline-warning btn-sm">
+        <i class="fas fa-undo-alt me-1" aria-hidden="true"></i>{{ _('Reabrir') }}
+    </button>
+</form>
+{% endif %}
+{% if ficha.tipo != 'traslado' %}
+<button type="button" class="btn btn-outline-danger btn-sm"
+        data-instalacion-id="{{ ficha.id }}"
+        data-url="{{ url_for('instalaciones_eliminar', instalacion_id=ficha.id) }}"
+        onclick="confirmerSuppressionInstalacion(this)">
+    <i class="fas fa-trash me-1" aria-hidden="true"></i>{{ _('Eliminar') }}
+</button>
+{% endif %}
+{% else %}
 <a href="{{ url_for('materiales_salidas') }}" class="btn btn-secondary btn-sm">Volver</a>
 <button type="button" class="btn btn-outline-success btn-sm"
         data-cliente="{{ salida.client.nom if salida.client else '' }}"
@@ -19,169 +340,48 @@
     <i class="fas fa-print me-1"></i>Imprimir
 </button>
 <a href="{{ url_for('materiales_salida_modificar', salida_id=salida.id) }}" class="btn btn-primary btn-sm">Modificar</a>
+{% endif %}
 {% endblock %}
 
 {% block page_breadcrumb %}
+{% set ficha = instalacion if instalacion is defined and instalacion else none %}
 <nav aria-label="breadcrumb" class="app-breadcrumb page-title-breadcrumb">
     <ol class="breadcrumb mb-0">
+        {% if ficha %}
+        <li class="breadcrumb-item"><a href="{{ url_for('instalaciones_hub') }}">{{ _('Instalaciones') }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">#{{ ficha.id }}</li>
+        {% else %}
         <li class="breadcrumb-item"><a href="{{ url_for('materiales_hub') }}">Materiales</a></li>
         <li class="breadcrumb-item"><a href="{{ url_for('materiales_salidas') }}">Salidas</a></li>
         <li class="breadcrumb-item active" aria-current="page">#{{ salida.id }}</li>
+        {% endif %}
     </ol>
 </nav>
 {% endblock %}
 
 {% block content %}
-{% set total_cantidad = salida.lineas|sum(attribute='cantidad') %}
+{% set ficha = instalacion if instalacion is defined and instalacion else none %}
 <div class="container-fluid px-0">
-    <article class="salida-bl" aria-label="Nota de entrega">
-        <header class="salida-bl__mast">
-            <div class="salida-bl__brand">
-                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CONNEXIA" class="salida-bl__logo">
-                <div>
-                    <p class="salida-bl__brand-name">CONNEXIA</p>
-                    <p class="salida-bl__brand-line">Atención al cliente</p>
-                </div>
-            </div>
-            <!--<div class="salida-bl__doc">
-                <p class="salida-bl__doc-num">N.º {{ salida.id }}</p>
-                <p class="salida-bl__doc-date">{{ salida.fecha.strftime('%d/%m/%Y') }}</p>
-            </div>-->
-        </header>
-
-        <div class="salida-bl__meta">
-            <div class="salida-bl__cell">
-                <span class="salida-bl__k">Tipo de salida</span>
-                <span class="salida-bl__v">{{ salida_tipo_labels.get(salida.tipo_salida, salida.tipo_salida) }}</span>
-            </div>
-            <div class="salida-bl__cell">
-                <span class="salida-bl__k">Estado</span>
-                <span class="salida-bl__v">
-                    {% if salida.estado == 'modificada' %}
-                    <span class="badge bg-warning text-dark">{{ estado_labels.get(salida.estado, salida.estado) }}</span>
-                    {% else %}
-                    <span class="badge bg-success">{{ estado_labels.get(salida.estado, salida.estado) }}</span>
-                    {% endif %}
-                </span>
-            </div>
-            <div class="salida-bl__cell">
-                <span class="salida-bl__k">{{ _('Instalación') }}</span>
-                <span class="salida-bl__v">
-                    {% if salida.instalacion %}
-                    <a class="salida-bl__link" href="{{ url_for('instalaciones_detalle', instalacion_id=salida.instalacion.id) }}">#{{ salida.instalacion.id }}</a>
-                    {% else %}
-                    —
-                    {% endif %}
-                </span>
-            </div>
-        </div>
-
-        <div class="salida-bl__parties">
-            <section class="salida-bl__party">
-                <h3 class="salida-bl__party-title">CLIENTE</h3>
-                {% if salida.client %}
-                <p class="salida-bl__party-name">
-                    <a class="salida-bl__link" href="{{ url_for('fiche_client', id=salida.client.id) }}">{{ salida.client.nom }}</a>
-                </p>
-                <p class="salida-bl__party-line">{{ salida.client.adresse }}</p>
-                <p class="salida-bl__party-line">{{ salida.client.ville }}{% if salida.client.ciudad_row %} · {{ salida.client.ciudad_row.nombre }}{% endif %}</p>
-                <p class="salida-bl__party-line">Tel. {{ salida.client.telephone }}</p>
-                {% elif salida.tipo_salida == 'uso_interno' %}
-                <p class="salida-bl__party-name">Uso interno</p>
-                <p class="salida-bl__party-line">Sin cliente</p>
-                {% else %}
-                <p class="salida-bl__party-name">Uso general</p>
-                {% endif %}
-            </section>
-            <section class="salida-bl__party">
-                <h3 class="salida-bl__party-title">TECNICO</h3>
-                <p class="salida-bl__party-name">{{ salida.tecnico.nom if salida.tecnico else '—' }}</p>
-                {% if salida.tecnico and salida.tecnico.telephone %}
-                <p class="salida-bl__party-line">Tel. {{ salida.tecnico.telephone }}</p>
-                {% endif %}
-                {% if salida.tecnico %}
-                <p class="salida-bl__party-line">{{ salida.tecnico.ciudad.nombre if salida.tecnico.ciudad else '—' }} / {{ salida.tecnico.agencia.nombre if salida.tecnico.agencia else '—' }}</p>
-                {% endif %}
-            </section>
-        </div>
-
-        <div class="salida-bl__lines">
-            <table class="salida-bl__grid">
-                <thead>
-                    <tr>
-                        <th class="salida-bl__col-n">N.º</th>
-                        <th>Material</th>
-                        <th>Modelo</th>
-                        <th class="salida-bl__col-qty">Cantidad</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% if salida.lineas %}
-                    {% for linea in salida.lineas %}
-                    <tr>
-                        <td class="salida-bl__col-n">{{ loop.index }}</td>
-                        <td>{{ linea.material.nombre if linea.material else '—' }}</td>
-                        <td>{{ linea.material.modelo if linea.material and linea.material.modelo else '—' }}</td>
-                        <td class="salida-bl__col-qty">{{ linea.cantidad }}</td>
-                    </tr>
-                    {% endfor %}
-                    {% else %}
-                    <tr>
-                        <td colspan="4" class="salida-bl__empty">No hay líneas de material.</td>
-                    </tr>
-                    {% endif %}
-                </tbody>
-                {% if salida.lineas %}
-                <tfoot>
-                    <tr>
-                        <td colspan="3" class="salida-bl__total-label">Total</td>
-                        <td class="salida-bl__col-qty">{{ total_cantidad }}</td>
-                    </tr>
-                </tfoot>
-                {% endif %}
-            </table>
-        </div>
-
-        <section class="salida-bl__notes">
-            <h3 class="salida-bl__party-title">Observaciones</h3>
-            {% if salida.observaciones %}
-            <p class="salida-bl__notes-text">{{ salida.observaciones }}</p>
-            {% else %}
-            <p class="salida-bl__notes-text salida-bl__notes-text--empty">—</p>
-            {% endif %}
-        </section>
-
-        <!--<div class="salida-bl__signs">
-            <section class="salida-bl__sign">
-                <h3 class="salida-bl__party-title">Entregado por</h3>
-                <p class="salida-bl__party-line">{{ salida.tecnico.nom if salida.tecnico else '—' }}</p>
-                <p class="salida-bl__sign-line">Firma</p>
-            </section>
-            <section class="salida-bl__sign">
-                <h3 class="salida-bl__party-title">Recibido por</h3>
-                <p class="salida-bl__party-line">
-                    {% if salida.client %}
-                    {{ salida.client.nom }}
-                    {% elif salida.tipo_salida == 'uso_interno' %}
-                    Uso interno
-                    {% else %}
-                    Uso general
-                    {% endif %}
-                </p>
-                <p class="salida-bl__sign-line">Firma</p>
-            </section>
-        </div>-->
-
-        <footer class="salida-bl__foot">
-            <span>Registrado: {{ salida.fecha_registro.strftime('%d/%m/%Y %H:%M') if salida.fecha_registro else '—' }}{% if salida.registrado_por %} por {{ salida.registrado_por.nom }}{% endif %}</span>
-            {% if salida.fecha_modificacion %}
-            <span>Última modificación: {{ salida.fecha_modificacion.strftime('%d/%m/%Y %H:%M') }}{% if salida.modificado_por %} por {{ salida.modificado_por.nom }}{% endif %}</span>
-            {% endif %}
-        </footer>
-    </article>
+    {% if ficha %}
+    {{ nota_entrega(instalacion=ficha) }}
+    {% else %}
+    {{ nota_entrega(salida) }}
+    {% endif %}
 </div>
 {% endblock %}
 
+{% block modals %}
+{% set ficha = instalacion if instalacion is defined and instalacion else none %}
+{% if ficha and ficha.tipo != 'traslado' %}
+{% include 'instalaciones/_eliminar_modal.html' %}
+{% endif %}
+{% endblock %}
+
 {% block scripts %}
+{% set ficha = instalacion if instalacion is defined and instalacion else none %}
+{% if ficha %}
+<script src="{{ url_for('static', filename='js/instalaciones-copy.js') }}"></script>
+{% else %}
 <script src="{{ url_for('static', filename='js/materiales-copy.js') }}"></script>
+{% endif %}
 {% endblock %}
