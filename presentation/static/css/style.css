@@ -4117,7 +4117,7 @@ a.mobile-list-card__chip:focus {
     object-fit: contain;
 }
 
-/* Nota de entrega — feuille A4 portrait (210 × 297 mm) */
+/* Nota de entrega — écran A5 portrait. Impression : 2 A5 paysage sur un A4 portrait */
 .salida-bl {
     box-sizing: border-box;
     width: 210mm;
@@ -4641,6 +4641,149 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
     border-radius: var(--ui-radius-sm, 12px);
 }
 
+.salida-bl.salida-bl--nota {
+    width: 148mm;
+    min-height: 0;
+    font-size: 10px;
+    line-height: 1.15;
+}
+
+.salida-bl--copia {
+    display: none;
+}
+
+.salida-bl--nota .salida-bl__mast {
+    gap: 6px;
+    padding: 5px 8px;
+}
+
+.salida-bl--nota .salida-bl__logo {
+    height: 22px;
+}
+
+.salida-bl--nota .salida-bl__brand-line {
+    margin-top: 0;
+    font-size: 9px;
+}
+
+.salida-bl--nota .salida-bl__parties {
+    grid-template-columns: 1fr;
+}
+
+.salida-bl--nota .salida-bl__cell {
+    padding: 3px 6px;
+}
+
+.salida-bl--nota .salida-bl__k {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+}
+
+.salida-bl--nota .salida-bl__v {
+    margin-top: 1px;
+    font-size: 10px;
+}
+
+.salida-bl--nota .salida-bl__tipo {
+    font-size: 9px;
+    padding: 1px 5px;
+}
+
+.salida-bl--nota .salida-bl__party,
+.salida-bl--nota .salida-bl__sign,
+.salida-bl--nota .salida-bl__notes {
+    padding: 4px 6px;
+}
+
+.salida-bl--nota .salida-bl__party-title {
+    margin: 0 0 3px;
+    padding: 1px 5px;
+    font-size: 8px;
+    letter-spacing: 0.04em;
+}
+
+.salida-bl--nota .salida-bl__party-name {
+    font-size: 11px;
+}
+
+.salida-bl--nota .salida-bl__party-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8px;
+    row-gap: 1px;
+    align-items: baseline;
+}
+
+.salida-bl--nota .salida-bl__party-grid > * {
+    min-width: 0;
+    margin-top: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.salida-bl--nota .salida-bl__party-line {
+    margin-top: 1px;
+    font-size: 10px;
+}
+
+.salida-bl--nota .salida-bl__section-label {
+    gap: 6px;
+    padding: 3px 6px;
+}
+
+.salida-bl--nota .salida-bl__grid th,
+.salida-bl--nota .salida-bl__grid td {
+    padding: 2px 5px;
+    font-size: 10px;
+    line-height: 1.15;
+}
+
+.salida-bl--nota .salida-bl__grid thead th {
+    font-size: 8px;
+    padding: 2px 5px;
+}
+
+.salida-bl--nota .salida-bl__row-blank td {
+    height: 4.4mm;
+}
+
+.salida-bl--nota .salida-bl__col-n {
+    width: 1.6rem;
+}
+
+.salida-bl--nota .salida-bl__col-qty {
+    width: 3.4rem;
+}
+
+.salida-bl--nota .salida-bl__total-label {
+    font-size: 8px;
+}
+
+.salida-bl--nota .salida-bl__empty {
+    padding: 6px;
+}
+
+.salida-bl--nota .salida-bl__notes-text {
+    font-size: 10px;
+    min-height: 12px;
+}
+
+.salida-bl--nota .salida-bl__sign {
+    min-height: 18mm;
+}
+
+.salida-bl--nota .salida-bl__sign-line {
+    padding-top: 2px;
+    font-size: 8px;
+}
+
+.salida-bl--nota .salida-bl__foot {
+    gap: 2px 8px;
+    padding: 3px 6px;
+    font-size: 8px;
+}
+
 @media (max-width: 767.98px) {
     .salida-bl__mast,
     .salida-bl__parties {
@@ -4676,7 +4819,8 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
         border-color: var(--app-surface-border, rgba(15, 20, 28, 0.08));
     }
 
-    .salida-bl {
+    .salida-bl,
+    .salida-bl.salida-bl--nota {
         width: 100%;
         min-height: 0;
     }
@@ -4692,10 +4836,38 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
 
 @page salida-nota {
     size: A4 portrait;
-    margin: 8mm;
+    margin: 4mm;
 }
 
 @media print {
+    .salida-print-sheet {
+        page: salida-nota;
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+        row-gap: 3mm;
+        align-items: stretch;
+        width: 100%;
+        height: 289mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        background-image: repeating-linear-gradient(
+            to right,
+            #8a8a8a 0 1.5px,
+            transparent 1.5px 4px
+        );
+        background-size: 100% 1px;
+        background-repeat: no-repeat;
+        background-position: left center;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .salida-print-sheet .salida-bl--copia {
+        display: flex !important;
+        flex-direction: column;
+    }
+
     .salida-bl {
         width: auto;
         max-width: none;
@@ -4707,17 +4879,37 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
     }
 
     .salida-bl.salida-bl--nota {
-        page: salida-nota;
-        width: 100%;
-        min-height: 270mm;
+        page: auto;
+        width: auto;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        max-height: 100%;
+        min-height: 0;
+        overflow: hidden;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .salida-bl--nota > * {
+        flex: 0 0 auto;
+    }
+
+    .salida-bl--nota .salida-bl__signs {
+        margin-top: auto;
+    }
+
+    .salida-bl--nota .salida-bl__sign {
+        min-height: 14mm;
     }
 
     .salida-bl__mast {
         grid-template-columns: 1fr auto;
     }
 
-    .salida-bl__parties {
-        grid-template-columns: 1fr 1fr;
+    .salida-bl__parties,
+    .salida-bl--nota .salida-bl__parties {
+        grid-template-columns: 1fr;
     }
 
     .salida-bl__signs {

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% macro nota_entrega(salida=None, instalacion=None) %}
+{% macro nota_entrega(salida=None, instalacion=None, copia=false) %}
 {% set doc = salida if salida else instalacion %}
 {% set lineas = salida.lineas if salida else (instalacion.lineas_material if instalacion else []) %}
 {% set total_cantidad = lineas|sum(attribute='cantidad') %}
@@ -9,7 +9,7 @@
     'incidencia': 'bg-warning text-dark',
     'instalacion': 'bg-primary'
 } %}
-<article class="salida-bl salida-bl--nota" aria-label="{{ _('Instalación') if instalacion else 'Nota de entrega' }}">
+<article class="salida-bl salida-bl--nota{% if copia %} salida-bl--copia{% endif %}" {% if copia %}aria-hidden="true"{% else %}aria-label="{{ _('Instalación') if instalacion else 'Nota de entrega' }}"{% endif %}>
     <header class="salida-bl__mast">
         <div class="salida-bl__brand">
             <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CONNEXIA" class="salida-bl__logo">
@@ -81,60 +81,55 @@
     <div class="salida-bl__parties">
         <section class="salida-bl__party">
             <h3 class="salida-bl__party-title">CLIENTE</h3>
+            <div class="salida-bl__party-grid">
             {% if instalacion %}
-            {% if instalacion.client %}
-            <p class="salida-bl__party-name">
-                <a class="salida-bl__link" href="{{ url_for('fiche_client', id=instalacion.client.id) }}">{{ instalacion.client.nom }}</a>
-            </p>
+                <p class="salida-bl__party-name">
+                    {% if instalacion.client %}
+                    <a class="salida-bl__link" href="{{ url_for('fiche_client', id=instalacion.client.id) }}">{{ instalacion.client.nom }}</a>
+                    {% else %}
+                    —
+                    {% endif %}
+                </p>
+                <p class="salida-bl__party-line">{% if instalacion.client and instalacion.client.telephone %}Tel. {{ instalacion.client.telephone }}{% else %}&nbsp;{% endif %}</p>
+                <p class="salida-bl__party-line">{% if instalacion.sitio %}{{ instalacion.sitio.adresse }}{% else %}—{% endif %}</p>
+                <p class="salida-bl__party-line">
+                    {% if instalacion.sitio %}
+                    {{ instalacion.sitio.ville }}{% if instalacion.client and instalacion.client.ciudad_row %} · {{ instalacion.client.ciudad_row.nombre }}{% endif %}
+                    {% if not instalacion.sitio.activo %}
+                    <span class="badge bg-secondary">{{ _('Dirección anterior') }}</span>
+                    {% endif %}
+                    {% else %}
+                    &nbsp;
+                    {% endif %}
+                </p>
+            {% elif salida and salida.client %}
+                <p class="salida-bl__party-name">
+                    <a class="salida-bl__link" href="{{ url_for('fiche_client', id=salida.client.id) }}">{{ salida.client.nom }}</a>
+                </p>
+                <p class="salida-bl__party-line">{% if salida.client.telephone %}Tel. {{ salida.client.telephone }}{% else %}&nbsp;{% endif %}</p>
+                <p class="salida-bl__party-line">{{ salida.client.adresse or '—' }}</p>
+                <p class="salida-bl__party-line">{{ salida.client.ville }}{% if salida.client.ciudad_row %} · {{ salida.client.ciudad_row.nombre }}{% endif %}</p>
+            {% elif salida and salida.tipo_salida == 'uso_interno' %}
+                <p class="salida-bl__party-name">Uso interno</p>
+                <p class="salida-bl__party-line">Sin cliente</p>
+                <p class="salida-bl__party-line">&nbsp;</p>
+                <p class="salida-bl__party-line">&nbsp;</p>
             {% else %}
-            <p class="salida-bl__party-name">—</p>
+                <p class="salida-bl__party-name">Uso general</p>
+                <p class="salida-bl__party-line">&nbsp;</p>
+                <p class="salida-bl__party-line">&nbsp;</p>
+                <p class="salida-bl__party-line">&nbsp;</p>
             {% endif %}
-            {% if instalacion.sitio %}
-            <p class="salida-bl__party-line">{{ instalacion.sitio.adresse }}</p>
-            <p class="salida-bl__party-line">
-                {{ instalacion.sitio.ville }}{% if instalacion.client and instalacion.client.ciudad_row %} · {{ instalacion.client.ciudad_row.nombre }}{% endif %}
-                {% if not instalacion.sitio.activo %}
-                <span class="badge bg-secondary">{{ _('Dirección anterior') }}</span>
-                {% endif %}
-            </p>
-            {% if instalacion.sitio.google_maps_url %}
+            </div>
+            {% if instalacion and instalacion.sitio and instalacion.sitio.google_maps_url %}
             <p class="salida-bl__party-line salida-bl__screen">
                 <a class="salida-bl__link" href="{{ instalacion.sitio.google_maps_url }}" target="_blank" rel="noopener">
                     <i class="fas fa-external-link-alt" aria-hidden="true"></i> {{ _('Ver en Google Maps') }}
                 </a>
             </p>
             {% endif %}
-            {% else %}
-            <p class="salida-bl__party-line">—</p>
-            {% endif %}
-            {% if instalacion.client and instalacion.client.telephone %}
-            <p class="salida-bl__party-line">Tel. {{ instalacion.client.telephone }}</p>
-            {% endif %}
-            {% if instalacion.tipo == 'traslado' and instalacion.sitio_origen %}
+            {% if instalacion and instalacion.tipo == 'traslado' and instalacion.sitio_origen %}
             <p class="salida-bl__party-line"><strong>{{ _('Dirección de origen') }}:</strong> {{ instalacion.sitio_origen.adresse }} — {{ instalacion.sitio_origen.ville }}</p>
-            {% endif %}
-            {% elif salida and salida.client %}
-            <p class="salida-bl__party-name">
-                <a class="salida-bl__link" href="{{ url_for('fiche_client', id=salida.client.id) }}">{{ salida.client.nom }}</a>
-            </p>
-            <p class="salida-bl__party-line">{{ salida.client.adresse }}</p>
-            <p class="salida-bl__party-line">{{ salida.client.ville }}{% if salida.client.ciudad_row %} · {{ salida.client.ciudad_row.nombre }}{% endif %}</p>
-            <p class="salida-bl__party-line">Tel. {{ salida.client.telephone }}</p>
-            {% elif salida and salida.tipo_salida == 'uso_interno' %}
-            <p class="salida-bl__party-name">Uso interno</p>
-            <p class="salida-bl__party-line">Sin cliente</p>
-            {% elif salida %}
-            <p class="salida-bl__party-name">Uso general</p>
-            {% endif %}
-        </section>
-        <section class="salida-bl__party">
-            <h3 class="salida-bl__party-title">TECNICO</h3>
-            <p class="salida-bl__party-name">{{ doc.tecnico.nom if doc and doc.tecnico else '—' }}</p>
-            {% if doc and doc.tecnico and doc.tecnico.telephone %}
-            <p class="salida-bl__party-line">Tel. {{ doc.tecnico.telephone }}</p>
-            {% endif %}
-            {% if doc and doc.tecnico %}
-            <p class="salida-bl__party-line">{{ doc.tecnico.ciudad.nombre if doc.tecnico.ciudad else '—' }} / {{ doc.tecnico.agencia.nombre if doc.tecnico.agencia else '—' }}</p>
             {% endif %}
         </section>
     </div>
@@ -158,7 +153,6 @@
                 </tr>
             </thead>
             <tbody>
-                {% if lineas %}
                 {% for linea in lineas %}
                 <tr>
                     <td class="salida-bl__col-n">{{ loop.index }}</td>
@@ -167,20 +161,21 @@
                     <td class="salida-bl__col-qty">{{ linea.cantidad }}</td>
                 </tr>
                 {% endfor %}
-                {% else %}
-                <tr>
-                    <td colspan="4" class="salida-bl__empty">{% if instalacion %}{{ _('No hay salidas de material para esta instalación.') }}{% else %}No hay líneas de material.{% endif %}</td>
+                {% for n in range(lineas|length + 1, 14) %}
+                <tr class="salida-bl__row-blank">
+                    <td class="salida-bl__col-n">{{ n }}</td>
+                    <td>&nbsp;</td>
+                    <td>&nbsp;</td>
+                    <td class="salida-bl__col-qty">&nbsp;</td>
                 </tr>
-                {% endif %}
+                {% endfor %}
             </tbody>
-            {% if lineas %}
             <tfoot>
                 <tr>
                     <td colspan="3" class="salida-bl__total-label">{{ _('Total') }}</td>
-                    <td class="salida-bl__col-qty">{{ total_cantidad }}</td>
+                    <td class="salida-bl__col-qty">{{ total_cantidad or 0 }}</td>
                 </tr>
             </tfoot>
-            {% endif %}
         </table>
         {% if instalacion and instalacion.salidas %}
         <p class="salida-bl__salida-links salida-bl__screen">
@@ -362,11 +357,15 @@
 {% block content %}
 {% set ficha = instalacion if instalacion is defined and instalacion else none %}
 <div class="container-fluid px-0">
-    {% if ficha %}
-    {{ nota_entrega(instalacion=ficha) }}
-    {% else %}
-    {{ nota_entrega(salida) }}
-    {% endif %}
+    <div class="salida-print-sheet">
+        {% if ficha %}
+        {{ nota_entrega(instalacion=ficha) }}
+        {{ nota_entrega(instalacion=ficha, copia=true) }}
+        {% else %}
+        {{ nota_entrega(salida) }}
+        {{ nota_entrega(salida, copia=true) }}
+        {% endif %}
+    </div>
 </div>
 {% endblock %}
 
