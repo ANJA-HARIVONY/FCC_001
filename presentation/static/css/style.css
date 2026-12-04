@@ -4117,7 +4117,7 @@ a.mobile-list-card__chip:focus {
     object-fit: contain;
 }
 
-/* Nota de entrega — écran A5 portrait. Impression : 2 A5 paysage sur un A4 portrait */
+/* Nota de entrega — écran A5 portrait. Impression : un A5 paysage en haut d'un A4 portrait */
 .salida-bl {
     box-sizing: border-box;
     width: 210mm;
@@ -4648,7 +4648,7 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
     line-height: 1.15;
 }
 
-.salida-bl--copia {
+.salida-print-cut {
     display: none;
 }
 
@@ -4836,36 +4836,54 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
 
 @page salida-nota {
     size: A4 portrait;
-    margin: 4mm;
+    margin: 0;
 }
 
 @media print {
-    .salida-print-sheet {
+    .salida-print-page {
         page: salida-nota;
-        display: grid;
-        grid-template-columns: 1fr;
-        grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
-        row-gap: 3mm;
-        align-items: stretch;
-        width: 100%;
-        height: 289mm;
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        overflow: hidden;
         break-inside: avoid;
         page-break-inside: avoid;
-        background-image: repeating-linear-gradient(
-            to right,
-            #8a8a8a 0 1.5px,
-            transparent 1.5px 4px
-        );
-        background-size: 100% 1px;
-        background-repeat: no-repeat;
-        background-position: left center;
+    }
+
+    .salida-print-sheet {
+        position: absolute;
+        top: 4mm;
+        left: 4mm;
+        right: 4mm;
+        width: auto;
+        height: 140mm;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    .salida-print-cut {
+        display: block;
+        position: absolute;
+        top: 148.5mm;
+        left: 0;
+        right: 0;
+        height: 0;
+        margin: 0;
+        border-top: 1px dashed #8a8a8a;
+        color: #1a1a1a;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
 
-    .salida-print-sheet .salida-bl--copia {
-        display: flex !important;
-        flex-direction: column;
+    .salida-print-cut i {
+        position: absolute;
+        left: 6mm;
+        top: 0;
+        transform: translateY(-50%);
+        font-size: 11px;
+        line-height: 1;
+        background: #fff;
+        padding: 0 2px;
     }
 
     .salida-bl {
@@ -5023,5 +5041,58 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
     .salida-bl--app .salida-bl__foot,
     .salida-bl--app .salida-bl__empty {
         color: #5c6570 !important;
+    }
+
+    .salida-bl.salida-bl--nota,
+    .salida-bl.salida-bl--nota * {
+        -webkit-print-color-adjust: economy;
+        print-color-adjust: economy;
+        background: transparent !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    .salida-bl.salida-bl--nota {
+        border: 1px solid #9a9a9a;
+    }
+
+    .salida-bl--nota .salida-bl__logo {
+        filter: grayscale(1);
+    }
+
+    .salida-bl--nota .salida-bl__mast,
+    .salida-bl--nota .salida-bl__meta,
+    .salida-bl--nota .salida-bl__parties,
+    .salida-bl--nota .salida-bl__section-label,
+    .salida-bl--nota .salida-bl__notes,
+    .salida-bl--nota .salida-bl__foot,
+    .salida-bl--nota .salida-bl__cell,
+    .salida-bl--nota .salida-bl__sign + .salida-bl__sign,
+    .salida-bl--nota .salida-bl__grid th,
+    .salida-bl--nota .salida-bl__grid td,
+    .salida-bl--nota .salida-bl__sign-line {
+        border-color: #c4c4c4 !important;
+    }
+
+    .salida-bl--nota .salida-bl__mast {
+        border-bottom-width: 1px;
+    }
+
+    .salida-bl--nota .salida-bl__party-title,
+    .salida-bl--nota .salida-bl__grid thead th {
+        background: transparent !important;
+        color: #111 !important;
+        border-color: #c4c4c4 !important;
+    }
+
+    .salida-bl--nota .salida-bl__grid tfoot td {
+        font-weight: 700;
+    }
+
+    .salida-bl--nota .badge {
+        background: transparent !important;
+        color: #111 !important;
+        border: 1px solid #9a9a9a;
+        box-shadow: none !important;
     }
 }

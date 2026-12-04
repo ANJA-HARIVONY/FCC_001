@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% macro nota_entrega(salida=None, instalacion=None, copia=false) %}
+{% macro nota_entrega(salida=None, instalacion=None) %}
 {% set doc = salida if salida else instalacion %}
 {% set lineas = salida.lineas if salida else (instalacion.lineas_material if instalacion else []) %}
 {% set total_cantidad = lineas|sum(attribute='cantidad') %}
@@ -9,7 +9,7 @@
     'incidencia': 'bg-warning text-dark',
     'instalacion': 'bg-primary'
 } %}
-<article class="salida-bl salida-bl--nota{% if copia %} salida-bl--copia{% endif %}" {% if copia %}aria-hidden="true"{% else %}aria-label="{{ _('Instalación') if instalacion else 'Nota de entrega' }}"{% endif %}>
+<article class="salida-bl salida-bl--nota" aria-label="{{ _('Instalación') if instalacion else 'Nota de entrega' }}">
     <header class="salida-bl__mast">
         <div class="salida-bl__brand">
             <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CONNEXIA" class="salida-bl__logo">
@@ -357,14 +357,17 @@
 {% block content %}
 {% set ficha = instalacion if instalacion is defined and instalacion else none %}
 <div class="container-fluid px-0">
+    <div class="salida-print-page">
     <div class="salida-print-sheet">
         {% if ficha %}
         {{ nota_entrega(instalacion=ficha) }}
-        {{ nota_entrega(instalacion=ficha, copia=true) }}
         {% else %}
         {{ nota_entrega(salida) }}
-        {{ nota_entrega(salida, copia=true) }}
         {% endif %}
+    </div>
+    <div class="salida-print-cut" aria-hidden="true">
+        <i class="fas fa-scissors"></i>
+    </div>
     </div>
 </div>
 {% endblock %}
