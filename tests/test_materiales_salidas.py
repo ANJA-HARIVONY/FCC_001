@@ -14,9 +14,12 @@ from werkzeug.security import generate_password_hash  # noqa: E402
 
 from werkzeug.exceptions import Forbidden  # noqa: E402
 
+from werkzeug.datastructures import MultiDict  # noqa: E402
+
 from core.app import (  # noqa: E402
     Agencia,
     Ciudad,
+    Client,
     Material,
     MaterialSalida,
     MaterialSalidaLinea,
@@ -24,6 +27,11 @@ from core.app import (  # noqa: E402
     app,
     db,
     ensure_ciudad_agencia_seed,
+)
+from core.services.materiales_service import (  # noqa: E402
+    MaterialesValidationError,
+    _validate_tecnico,
+    create_salida,
 )
 
 
@@ -61,7 +69,26 @@ class MaterialesSalidasPaginationTests(unittest.TestCase):
             categoria='tecnico',
             actif=True,
         )
-        db.session.add_all([cls.admin, cls.tecnico])
+        cls.ac = Operateur(
+            nom='AC Salidas',
+            telephone='240300003',
+            email='ac_salidas@example.com',
+            mot_de_passe_hash=generate_password_hash('secret'),
+            id_ciudad=ciudad.id,
+            id_agencia=agencia.id,
+            role='usuario',
+            categoria='atencion_cliente',
+            actif=True,
+        )
+        cls.material = Material(nombre='Cable test salida', tipo='material_cliente', activo=True)
+        cls.client = Client(
+            nom='Cliente Salidas',
+            telephone='240300004',
+            adresse='Calle 1',
+            ville='Malabo',
+            id_ciudad=ciudad.id,
+        )
+        db.session.add_all([cls.admin, cls.tecnico, cls.ac, cls.material, cls.client])
         db.session.commit()
         extras = [
             MaterialSalida(
@@ -157,6 +184,91 @@ class MaterialesSalidasPaginationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIsNone(db.session.get(MaterialSalida, sid))
         self.assertEqual(MaterialSalidaLinea.query.filter_by(id_salida=sid).count(), 0)
+
+    def _salida_form(self, **values):
+        data = MultiDict()
+        for key, value in values.items():
+            data.add(key, value)
+        return data
+
+    def test_uso_interno_acepta_atencion_cliente(self):
+        salida = create_salida(self._salida_form(
+            fecha=date.today().isoformat(),
+            id_tecnico=str(self.ac.id),
+            tipo_salida='uso_interno',
+            **{'material_id[]': str(self.material.id), 'cantidad[]': '1'},
+        ), self.admin)
+        self.assertEqual(salida.id_tecnico, self.ac.id)
+        self.assertIsNone(salida.id_client)
+
+    def test_incidencia_acepta_atencion_cliente(self):
+        salida = create_salida(self._salida_form(
+            fecha=date.today().isoformat(),
+            id_tecnico=str(self.ac.id),
+            id_client=str(self.client.id),
+            tipo_salida='incidencia',
+            **{'material_id[]': str(self.material.id), 'cantidad[]': '2'},
+        ), self.admin)
+        self.assertEqual(salida.id_tecnico, self.ac.id)
+        self.assertEqual(salida.id_client, self.client.id)
+
+    def test_instalacion_rechaza_atencion_cliente(self):
+        with self.assertRaises(MaterialesValidationError) as ctx:
+            create_salida(self._salida_form(
+                fecha=date.today().isoformat(),
+                id_tecnico=str(self.ac.id),
+                id_client=str(self.client.id),
+                tipo_salida='instalacion',
+                **{'material_id[]': str(self.material.id), 'cantidad[]': '1'},
+            ), self.admin)
+        self.assertIn('técnico', str(ctx.exception))
+        db.session.rollback()
+
+    def test_instalacion_y_llamada_sin_tipo_siguen_en_tecnico(self):
+        with self.assertRaises(MaterialesValidationError):
+            _validate_tecnico(self.ac.id)
+        with self.assertRaises(MaterialesValidationError):
+            _validate_tecnico(self.ac.id, 'instalacion')
+        self.assertEqual(_validate_tecnico(self.tecnico.id).id, self.tecnico.id)
+        self.assertEqual(_validate_tecnico(self.ac.id, 'uso_interno').id, self.ac.id)
+
+    def test_api_busqueda_destinatario(self):
+        with self.app.test_request_context('/api/tecnicos-search'):
+            login_user(self.admin)
+            solo = self.app.view_functions['api_tecnicos_search']().get_json()
+        ids_solo = {item['id'] for item in solo}
+        self.assertIn(self.tecnico.id, ids_solo)
+        self.assertNotIn(self.ac.id, ids_solo)
+
+        with self.app.test_request_context(
+            '/api/tecnicos-search?categorias=tecnico,atencion_cliente'
+        ):
+            login_user(self.admin)
+            ambos = self.app.view_functions['api_tecnicos_search']().get_json()
+        ac = next(item for item in ambos if item['id'] == self.ac.id)
+        self.assertEqual(ac['categoria'], 'atencion_cliente')
+        self.assertEqual(ac['categoria_label'], 'Atención al cliente')
+
+    def test_lista_muestra_destinatario_y_atencion_cliente(self):
+        html = self._html()
+        self.assertIn('Destinatario', html)
+        self.assertIn('AC Salidas — Atención al cliente', html)
+        self.assertNotIn('>Técnico<', html)
+
+    def test_informe_muestra_destinatario(self):
+        with self.app.test_request_context('/materiales/informe'):
+            login_user(self.admin)
+            html = self.app.view_functions['materiales_informe']()
+        self.assertIn('Destinatario', html)
+        self.assertIn('AC Salidas — Atención al cliente', html)
+
+    def test_ficha_materiales_atencion_cliente(self):
+        with self.app.test_request_context(f'/tecnicos/{self.ac.id}/ficha'):
+            login_user(self.admin)
+            html = self.app.view_functions['tecnico_ficha'](tecnico_id=self.ac.id)
+        self.assertIn('Datos de atención al cliente', html)
+        self.assertIn('AC Salidas', html)
+        self.assertIn('Materiales asignados', html)
 
     def test_usuario_no_puede_eliminar_salida(self):
         salida = MaterialSalida.query.first()

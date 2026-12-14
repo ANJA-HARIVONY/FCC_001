@@ -754,7 +754,7 @@ function buildSalidasPrintHtml(options) {
                         <th>ID</th>
                         <th>Fecha</th>
                         <th>Tipo</th>
-                        <th>Técnico</th>
+                        <th>Destinatario</th>
                         <th>Cliente</th>
                         <th>Materiales</th>
                     </tr>
@@ -811,7 +811,7 @@ function buildSalidasPrintHtml(options) {
         <div class="filters-grid">
             <div><span>Búsqueda:</span> ${escapeHtml(filters.busqueda)}</div>
             <div><span>Tipo:</span> ${escapeHtml(filters.tipo)}</div>
-            <div><span>Técnico:</span> ${escapeHtml(filters.tecnico)}</div>
+            <div><span>Destinatario:</span> ${escapeHtml(filters.tecnico)}</div>
             <div><span>Material:</span> ${escapeHtml(filters.material)}</div>
             <div><span>Desde:</span> ${escapeHtml(filters.desde)}</div>
             <div><span>Hasta:</span> ${escapeHtml(filters.hasta)}</div>

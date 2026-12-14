@@ -202,19 +202,38 @@ def _restricts_movements():
     return bool(getattr(current_user, 'is_authenticated', False)) and not current_user.is_superadmin()
 
 
-def _validate_tecnico(tecnico_id):
+def _salida_destinatario_amplio(tipo_salida):
+    """Uso interno e incidencia: técnico o atención al cliente. Instalación y el resto: solo técnico."""
+    return tipo_salida in ('uso_interno', 'incidencia')
+
+
+def _categorias_destinatario(tipo_salida):
+    if _salida_destinatario_amplio(tipo_salida):
+        return ('tecnico', 'atencion_cliente')
+    return ('tecnico',)
+
+
+def _validate_tecnico(tecnico_id, tipo_salida=None):
     from core.app import Operateur, normalize_categoria_operateur
 
+    amplio = _salida_destinatario_amplio(tipo_salida)
     tecnico = Operateur.query.filter_by(id=tecnico_id, actif=True).first()
     if not tecnico:
-        raise MaterialesValidationError('Seleccione un técnico válido.')
-    if normalize_categoria_operateur(tecnico.categoria) != 'tecnico':
-        raise MaterialesValidationError('El usuario seleccionado no es un técnico.')
+        raise MaterialesValidationError(
+            'Seleccione un destinatario válido.' if amplio else 'Seleccione un técnico válido.'
+        )
+    if normalize_categoria_operateur(tecnico.categoria) not in _categorias_destinatario(tipo_salida):
+        raise MaterialesValidationError(
+            'El usuario debe ser técnico o de atención al cliente.'
+            if amplio else 'El usuario seleccionado no es un técnico.'
+        )
     if _restricts_movements():
         from flask_login import current_user
 
         if tecnico.id_agencia != current_user.id_agencia or tecnico.id_ciudad != current_user.id_ciudad:
-            raise MaterialesValidationError('El técnico no pertenece a su agencia.')
+            raise MaterialesValidationError(
+                'El destinatario no pertenece a su agencia.' if amplio else 'El técnico no pertenece a su agencia.'
+            )
     return tecnico
 
 
@@ -305,13 +324,15 @@ def create_salida(form, current_user):
     from core.app import MaterialSalida, MaterialSalidaLinea, db, write_audit
 
     fecha = parse_fecha_form(form.get('fecha'))
-    tecnico_id = form.get('id_tecnico', type=int)
     tipo_salida = parse_tipo_salida_form(form, required=True)
+    tecnico_id = form.get('id_tecnico', type=int)
     raw_client_id = form.get('id_client', type=int) or None
     if not tecnico_id:
-        raise MaterialesValidationError('Seleccione un técnico.')
+        if tipo_salida == 'instalacion':
+            raise MaterialesValidationError('Seleccione un técnico.')
+        raise MaterialesValidationError('Seleccione un destinatario.')
 
-    _validate_tecnico(tecnico_id)
+    _validate_tecnico(tecnico_id, tipo_salida)
     client_id = _apply_tipo_salida_client_rules(tipo_salida, raw_client_id)
     if client_id:
         _validate_client(client_id)
@@ -352,16 +373,16 @@ def update_salida(salida_id, form, current_user):
         raise MaterialesValidationError('Salida no encontrada.')
 
     fecha = parse_fecha_form(form.get('fecha'))
+    tipo_salida = getattr(salida, 'tipo_salida', None) or 'uso_interno'
     tecnico_id = form.get('id_tecnico', type=int)
     raw_client_id = form.get('id_client', type=int) or None
     if not tecnico_id:
-        raise MaterialesValidationError('Seleccione un técnico.')
+        if tipo_salida == 'instalacion':
+            raise MaterialesValidationError('Seleccione un técnico.')
+        raise MaterialesValidationError('Seleccione un destinatario.')
 
-    _validate_tecnico(tecnico_id)
-    client_id = _apply_tipo_salida_client_rules(
-        getattr(salida, 'tipo_salida', None) or 'uso_interno',
-        raw_client_id,
-    )
+    _validate_tecnico(tecnico_id, tipo_salida)
+    client_id = _apply_tipo_salida_client_rules(tipo_salida, raw_client_id)
     if client_id:
         _validate_client(client_id)
     if salida.instalacion is not None and salida.instalacion.id_client != client_id:
@@ -636,10 +657,10 @@ def _validate_informe_filters(filters, agencia_id=None):
     if not tecnico_id:
         return
     tecnico = Operateur.query.filter_by(id=tecnico_id, actif=True).first()
-    if not tecnico or normalize_categoria_operateur(tecnico.categoria) != 'tecnico':
-        raise MaterialesValidationError('Técnico seleccionado no válido.')
+    if not tecnico or normalize_categoria_operateur(tecnico.categoria) not in ('tecnico', 'atencion_cliente'):
+        raise MaterialesValidationError('Destinatario seleccionado no válido.')
     if agencia_id and tecnico.id_agencia != agencia_id:
-        raise MaterialesValidationError('Técnico no válido para su agencia.')
+        raise MaterialesValidationError('Destinatario no válido para su agencia.')
 
 
 def apply_informe_lineas_filters(query, filters):

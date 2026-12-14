@@ -23,6 +23,7 @@ from core.app import (
     SALIDA_ESTADO_LABELS,
     SALIDA_TIPOS,
     SALIDA_TIPO_LABELS,
+    CATEGORIAS_OPERATEUR,
     categoria_operateur_label,
     normalize_categoria_operateur,
 )
@@ -65,7 +66,11 @@ def _ciudad_scope():
 
 
 def _tecnicos_agencia():
-    query = Operateur.query.filter_by(categoria='tecnico', actif=True)
+    """Destinatarios de salida: técnico y atención al cliente, activos, de la agencia y la ciudad."""
+    query = Operateur.query.filter(
+        Operateur.categoria.in_(('tecnico', 'atencion_cliente')),
+        Operateur.actif.is_(True),
+    )
     agencia_id = _agencia_scope()
     ciudad_id = _ciudad_scope()
     if agencia_id:
@@ -118,7 +123,10 @@ def _informe_filter_url_kwargs(filters):
 
 
 def _informe_tecnicos_query(agencia_id=None, ciudad_id=None):
-    query = Operateur.query.filter_by(categoria='tecnico', actif=True)
+    query = Operateur.query.filter(
+        Operateur.categoria.in_(('tecnico', 'atencion_cliente')),
+        Operateur.actif.is_(True),
+    )
     if agencia_id:
         query = query.filter_by(id_agencia=agencia_id)
     if ciudad_id:
@@ -476,8 +484,8 @@ def materiales_informe_export_xlsx():
 @admin_required
 def tecnico_ficha(tecnico_id):
     tecnico = Operateur.query.get_or_404(tecnico_id)
-    if normalize_categoria_operateur(tecnico.categoria) != 'tecnico':
-        flash('Este usuario no es un técnico.', 'error')
+    if normalize_categoria_operateur(tecnico.categoria) not in ('tecnico', 'atencion_cliente'):
+        flash('Este usuario no puede tener material asignado.', 'error')
         return redirect(url_for('usuarios'))
 
     if _agencia_scope() and (
@@ -497,7 +505,18 @@ def tecnico_ficha(tecnico_id):
 @app.route('/api/tecnicos-search')
 @admin_required
 def api_tecnicos_search():
-    query = Operateur.query.filter_by(categoria='tecnico', actif=True)
+    raw = (request.args.get('categorias') or 'tecnico').split(',')
+    categorias = []
+    for part in raw:
+        part = part.strip()
+        if part in CATEGORIAS_OPERATEUR and part not in categorias:
+            categorias.append(part)
+    if not categorias:
+        categorias = ['tecnico']
+    query = Operateur.query.filter(
+        Operateur.categoria.in_(categorias),
+        Operateur.actif.is_(True),
+    )
     agencia_id = _agencia_scope()
     ciudad_id = _ciudad_scope()
     if agencia_id:
@@ -512,6 +531,8 @@ def api_tecnicos_search():
             'telephone': t.telephone,
             'agencia': t.agencia.nombre if t.agencia else '',
             'ciudad': t.ciudad.nombre if t.ciudad else '',
+            'categoria': normalize_categoria_operateur(t.categoria),
+            'categoria_label': categoria_operateur_label(t.categoria),
         }
         for t in tecnicos
     ])

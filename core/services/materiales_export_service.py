@@ -18,7 +18,7 @@ HEADER_FONT = Font(bold=True)
 
 COLUMNS = (
     'Fecha',
-    'Técnico',
+    'Destinatario',
     'Cliente',
     'Material',
     'Tipo material',
@@ -96,7 +96,7 @@ SALIDA_LIST_COLUMNS = (
     'ID',
     'Fecha',
     'Tipo',
-    'Técnico',
+    'Destinatario',
     'Cliente',
     'Materiales',
 )

@@ -47,11 +47,11 @@
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small">Técnico</label>
+                    <label class="form-label small">Destinatario</label>
                     <select name="tecnico" class="form-select form-select-sm">
                         <option value="">Todos</option>
                         {% for t in tecnicos %}
-                        <option value="{{ t.id }}" {% if informe_filters.get('tecnico_id') == t.id %}selected{% endif %}>{{ t.nom }}</option>
+                        <option value="{{ t.id }}" {% if informe_filters.get('tecnico_id') == t.id %}selected{% endif %}>{{ t.nom }} — {{ categoria_operateur_label(t.categoria) }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -151,7 +151,7 @@
                     <thead>
                         <tr>
                             <th class="text-white">Fecha</th>
-                            <th class="text-white">Técnico</th>
+                            <th class="text-white">Destinatario</th>
                             <th class="text-white">Cliente</th>
                             <th class="text-white">Material</th>
                             <!--<th class="text-white">Tipo material</th> -->

@@ -85,7 +85,7 @@ Superadmin. Cookie `usuarios_filters_v1`. GET : `search`, `role`, `categoria`, `
 | `Rol` | `Operateur.role` | `ROLE_LABELS` |
 | `Categoría` | `Operateur.categoria` | `categoria_operateur_label` |
 | `Activo` | `Operateur.actif` | Sí / No ; ligne `table-secondary` si inactif |
-| `Acciones` | — | Editar ; Ficha si `tecnico` ou `atencion_cliente` ; Desactivar / Activar sauf soi-même |
+| `Acciones` | — | Editar ; Ficha materiales si `tecnico` ; Ficha retrasos + Materiales si `atencion_cliente` ; Desactivar / Activar sauf soi-même |
 
 ### Lista de instalaciones (`/instalaciones`, `instalaciones/hub.html`)
 
@@ -113,7 +113,7 @@ Toutes les salidas (les 3 `tipo_salida`). Desktop = table ci-dessous. Mobile = `
 | `#` | `MaterialSalida.id` | Identifiant de la salida |
 | `Fecha` | `MaterialSalida.fecha` | `%d/%m/%Y` |
 | `Tipo` | `tipo_salida` | Badge `uso_interno` → `bg-success` ; `incidencia` → `bg-warning text-dark` ; `instalacion` → `bg-primary`. Labels `SALIDA_TIPO_LABELS` |
-| `Técnico` | `s.tecnico.nom` | `—` si absent |
+| `Destinatario` | `s.tecnico.nom` | `—` si absent. Filtre et colonne : técnico ou atención al cliente. GET `tecnico` inchangé. Formulaire `uso_interno` / `incidencia` : les deux catégories. Sortie `instalacion` : técnico seulement |
 | `Cliente` | `s.client.nom` | Texte (pas de lien). `uso_interno` sans client → «Uso interno» ; sinon sans client → «Uso general» |
 | `Materiales` | `s.lineas` | `nombre(modelo) x cantidad`, séparés par virgule |
 | `Acciones` | — | `Ver` → `materiales_salida_detalle` ; `Modificar` → `materiales_salida_modificar` ; Copiar → `materiales-copy.js` ; `Eliminar` (admin, modale de confirmation) → `materiales_salida_supprimer` |

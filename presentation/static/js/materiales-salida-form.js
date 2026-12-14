@@ -1,16 +1,21 @@
 /**
- * Formulario de salida de material — autocompletado técnico/cliente, líneas dinámicas y tipo de salida.
+ * Formulario de salida de material — autocompletado destinatario/cliente, líneas dinámicas y tipo de salida.
+ * Uso interno e incidencia: técnico o atención al cliente. Instalación, nueva instalación y traslado: solo técnico.
  */
 (function () {
     let tecnicosData = [];
     let clientsData = [];
+    let destinatarioAmplio = false;
 
     async function loadTecnicos() {
+        const url = destinatarioAmplio
+            ? '/api/tecnicos-search?categorias=tecnico,atencion_cliente'
+            : '/api/tecnicos-search';
         try {
-            const r = await fetch('/api/tecnicos-search');
+            const r = await fetch(url);
             if (r.ok) tecnicosData = await r.json();
         } catch (e) {
-            console.error('Error cargando técnicos', e);
+            console.error('Error cargando destinatarios', e);
         }
     }
 
@@ -148,6 +153,7 @@
             || document.getElementById('instalacionForm')
             || document.getElementById('trasladoForm');
         const tipoSalida = form ? (form.dataset.tipoSalida || '') : '';
+        destinatarioAmplio = tipoSalida === 'uso_interno' || tipoSalida === 'incidencia';
 
         await Promise.all([loadTecnicos(), loadClients()]);
 
@@ -155,12 +161,19 @@
             'tecnico_search', 'id_tecnico', 'tecnico_dropdown',
             'selected_tecnico', 'selected_tecnico_info', 'clearTecnicoBtn',
             () => tecnicosData,
-            ['nom', 'telephone', 'agencia', 'ciudad'],
-            item => `<a href="#" class="dropdown-item" data-id="${item.id}">
-                <strong>${item.nom}</strong><br>
+            ['nom', 'telephone', 'agencia', 'ciudad', 'categoria_label'],
+            item => {
+                const cat = destinatarioAmplio && item.categoria_label
+                    ? ` <span class="badge bg-light text-dark border ms-1">${item.categoria_label}</span>`
+                    : '';
+                return `<a href="#" class="dropdown-item" data-id="${item.id}">
+                <strong>${item.nom}</strong>${cat}<br>
                 <small class="text-muted"><i class="fas fa-phone me-1"></i>${item.telephone} — ${item.agencia}</small>
-            </a>`,
-            item => `${item.nom} — ${item.telephone}`
+            </a>`;
+            },
+            item => (destinatarioAmplio && item.categoria_label
+                ? `${item.nom} — ${item.telephone} (${item.categoria_label})`
+                : `${item.nom} — ${item.telephone}`)
         );
 
         setupAutocomplete(
@@ -188,7 +201,7 @@
                 const tecnicoId = document.getElementById('id_tecnico').value;
                 if (!tecnicoId) {
                     e.preventDefault();
-                    alert('Seleccione un técnico.');
+                    alert(destinatarioAmplio ? 'Seleccione un destinatario.' : 'Seleccione un técnico.');
                     return;
                 }
                 if (tipoSalida !== 'uso_interno') {

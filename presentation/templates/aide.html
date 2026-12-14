@@ -158,7 +158,7 @@
                                 Esta aplicación centraliza la <strong>gestión de clientes</strong>,
                                 <strong>incidencias</strong> e <strong>informes</strong> de Atención al Cliente.
                                 Los administradores registran además las <strong>instalaciones</strong>
-                                y el <strong>material</strong> entregado a los técnicos.
+                                y el <strong>material</strong> entregado a técnicos y a atención al cliente.
                                 El objetivo es ofrecer una vista única del servicio: registrar, dar seguimiento y cerrar casos.
                             </p>
                             <div class="aide-feature-grid">
@@ -324,7 +324,7 @@
 
                 {% if current_user.is_authenticated and current_user.is_admin() %}
                 <!-- MATERIALES (admin) -->
-                <section id="materiales" class="aide-section" data-aide-keywords="materiales catalogo salida uso interno incidencia instalacion tecnico herramientas eliminar ordenar nombre modelo busqueda filtros barra nota entrega imprimir firma fecha registro a5 a4 copia">
+                <section id="materiales" class="aide-section" data-aide-keywords="materiales catalogo salida uso interno incidencia instalacion tecnico atencion al cliente destinatario herramientas eliminar ordenar nombre modelo busqueda filtros barra nota entrega imprimir firma fecha registro a5 a4 copia">
                     <div class="aide-section-card">
                         <div class="aide-section-head">
                             <span class="aide-section-icon"><i class="fas fa-toolbox"></i></span>
@@ -338,12 +338,12 @@
                         <div class="aide-section-body">
                             <ul class="aide-list">
                                 <li><i class="fas fa-list"></i><span><strong>Catálogo:</strong> menú <em>Materiales</em> → <em>Gestionar</em>. Tipos: Herramientas y Materiales de cliente. Pulse <em>Nombre</em> o <em>Modelo</em> para ordenar la lista (de nuevo invierte el orden).</span></li>
-                                <li><i class="fas fa-plus-circle"></i><span><strong>Nueva salida:</strong> desde el hub o la lista <em>Salidas de material</em>. La ventana solo ofrece <em>Uso interno</em> (sin cliente) o <em>Incidencia</em> (cliente obligatorio).</span></li>
+                                <li><i class="fas fa-plus-circle"></i><span><strong>Nueva salida:</strong> desde el hub o la lista <em>Salidas de material</em>. La ventana solo ofrece <em>Uso interno</em> (sin cliente) o <em>Incidencia</em> (cliente obligatorio). El destinatario puede ser un técnico o una persona de atención al cliente.</span></li>
                                 <li><i class="fas fa-building"></i><span><strong>Instalación:</strong> el material de una instalación no se crea desde esa ventana. Se indica en <em>Nueva instalación</em> o con <em>Añadir material</em> en la ficha de la instalación.</span></li>
-                                <li><i class="fas fa-clipboard-list"></i><span><strong>Lista de salidas:</strong> fecha, tipo, técnico, cliente y materiales. Acciones: Ver, Modificar, Copiar y, solo para admin, <em>Eliminar</em> (con confirmación). La búsqueda es una barra: pulse Buscar, Tipo, Técnico, Material, Desde o Hasta, elija en el panel y confirme con el botón rojo. Al pie, a la derecha de la paginación, se elige 50, 100, 200 o 500 filas. Imprimir y Excel exportan la página actual.</span></li>
-                                <li><i class="fas fa-file-invoice"></i><span><strong>Nota de entrega:</strong> <em>Ver</em> abre la salida como una nota de entrega en A5: fecha de registro, tipo de salida, destinatario en dos líneas y dos columnas (nombre y teléfono, dirección y barrio), 13 líneas de material (en blanco si hay menos) y tres firmas. El técnico aparece en <em>Recibido por</em>. <em>Imprimir</em> coloca una hoja A5 horizontal en la parte superior de un A4 vertical, con una línea de corte y unas tijeras en el centro del papel. La hoja impresa no lleva fondos de color, para gastar menos tinta.</span></li>
-                                <li><i class="fas fa-chart-bar"></i><span><strong>Informe de salidas:</strong> elija fechas, tipo de salida, técnico y material, luego <em>Generar</em>. Puede exportar el resultado en Excel.</span></li>
-                                <li><i class="fas fa-id-card"></i><span><strong>Ficha del técnico:</strong> desde <em>Usuarios</em>, en una cuenta de categoría Técnico, el botón <em>Ficha</em> muestra el material asignado.</span></li>
+                                <li><i class="fas fa-clipboard-list"></i><span><strong>Lista de salidas:</strong> fecha, tipo, destinatario, cliente y materiales. Acciones: Ver, Modificar, Copiar y, solo para admin, <em>Eliminar</em> (con confirmación). La búsqueda es una barra: pulse Buscar, Tipo, Destinatario, Material, Desde o Hasta, elija en el panel y confirme con el botón rojo. Al pie, a la derecha de la paginación, se elige 50, 100, 200 o 500 filas. Imprimir y Excel exportan la página actual.</span></li>
+                                <li><i class="fas fa-file-invoice"></i><span><strong>Nota de entrega:</strong> <em>Ver</em> abre la salida como una nota de entrega en A5: fecha de registro, tipo de salida, destinatario en dos líneas y dos columnas (nombre y teléfono, dirección y barrio), 13 líneas de material (en blanco si hay menos) y tres firmas. Quien recibe el material aparece en <em>Recibido por</em>. <em>Imprimir</em> coloca una hoja A5 horizontal en la parte superior de un A4 vertical, con una línea de corte y unas tijeras en el centro del papel. La hoja impresa no lleva fondos de color, para gastar menos tinta.</span></li>
+                                <li><i class="fas fa-chart-bar"></i><span><strong>Informe de salidas:</strong> elija fechas, tipo de salida, destinatario y material, luego <em>Generar</em>. Puede exportar el resultado en Excel.</span></li>
+                                <li><i class="fas fa-id-card"></i><span><strong>Ficha de materiales:</strong> desde <em>Usuarios</em>, en una cuenta Técnico el botón <em>Ficha</em> muestra el material asignado. En Atención al cliente, <em>Materiales</em> abre la misma ficha; <em>Ficha</em> sigue mostrando los retrasos. Una salida de instalación sigue asignada a un técnico.</span></li>
                             </ul>
                         </div>
                     </div>
@@ -632,7 +632,7 @@
                                     </h3>
                                     <div id="faq-11" class="accordion-collapse collapse" data-bs-parent="#aide-faq-accordion">
                                         <div class="accordion-body">
-                                            En <em>Materiales</em> → <strong>Crear salida</strong> (o <em>Nueva salida</em> en la lista). Elija <em>Uso interno</em> si no hay cliente, o <em>Incidencia</em> si el material va ligado a un cliente. El material de una instalación se registra desde la propia instalación, no desde esta ventana.
+                                            En <em>Materiales</em> → <strong>Crear salida</strong> (o <em>Nueva salida</em> en la lista). Elija <em>Uso interno</em> si no hay cliente, o <em>Incidencia</em> si el material va ligado a un cliente. El destinatario puede ser un técnico o una persona de atención al cliente. El material de una instalación se registra desde la propia instalación, no desde esta ventana, y sigue yendo a un técnico.
                                         </div>
                                     </div>
                                 </div>
@@ -675,7 +675,7 @@
                                     <i class="fas fa-users-cog"></i>
                                     <div>
                                         <strong>Usuarios</strong>
-                                        <p>Cuentas con rol SuperAdmin, Admin o Usuario, y categoría Atención al cliente o Técnico. El Admin accede a Materiales e Instalaciones, limitados a su agencia y su ciudad. El SuperAdmin ve todos los movimientos y accede además a Usuarios, Trazabilidad y Base de datos. La lista se filtra con una barra: pulse Buscar, Rol, Categoría, Estado, Ciudad o Agencia, elija en el panel y confirme con el botón rojo. En el listado, <em>Ficha</em> abre los retrasos de cambio de estado o el material asignado al técnico. Un usuario no puede desactivar su propia cuenta.</p>
+                                        <p>Cuentas con rol SuperAdmin, Admin o Usuario, y categoría Atención al cliente o Técnico. El Admin accede a Materiales e Instalaciones, limitados a su agencia y su ciudad. El SuperAdmin ve todos los movimientos y accede además a Usuarios, Trazabilidad y Base de datos. La lista se filtra con una barra: pulse Buscar, Rol, Categoría, Estado, Ciudad o Agencia, elija en el panel y confirme con el botón rojo. En el listado, <em>Ficha</em> abre los retrasos de Atención al cliente o el material asignado al técnico. <em>Materiales</em>, en Atención al cliente, abre el material asignado. Un usuario no puede desactivar su propia cuenta.</p>
                                     </div>
                                 </div>
                                 <div class="aide-feature">

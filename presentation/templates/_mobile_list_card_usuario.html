@@ -32,7 +32,12 @@
                 {% elif u.categoria == 'atencion_cliente' %}
                 <li>
                     <a class="dropdown-item" href="{{ url_for('atencion_cliente_ficha', user_id=u.id) }}">
-                        <i class="fas fa-id-card me-2"></i>Ficha
+                        <i class="fas fa-clock me-2"></i>Ficha de retrasos
+                    </a>
+                </li>
+                <li>
+                    <a class="dropdown-item" href="{{ url_for('tecnico_ficha', tecnico_id=u.id) }}">
+                        <i class="fas fa-toolbox me-2"></i>Ficha de materiales
                     </a>
                 </li>
                 {% endif %}

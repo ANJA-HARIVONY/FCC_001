@@ -66,10 +66,11 @@
                         <input type="date" class="form-control" id="fecha" name="fecha" value="{{ salida.fecha.strftime('%Y-%m-%d') if salida else fecha_default }}" required>
                     </div>
                     <div class="col-md-4">
-                        <label for="tecnico_search" class="form-label">Técnico <span class="text-danger">*</span></label>
+                        {% set destinatario_amplio = tipo_salida in ('uso_interno', 'incidencia') %}
+                        <label for="tecnico_search" class="form-label">{% if destinatario_amplio %}Destinatario{% else %}Técnico{% endif %} <span class="text-danger">*</span></label>
                         <div class="position-relative">
                             <input type="text" class="form-control" id="tecnico_search"
-                                   placeholder="Buscar técnico por nombre o teléfono..."
+                                   placeholder="{% if destinatario_amplio %}Buscar por nombre o teléfono...{% else %}Buscar técnico por nombre o teléfono...{% endif %}"
                                    autocomplete="off"
                                    value="{{ salida.tecnico.nom if salida and salida.tecnico else (instalacion.tecnico.nom if instalacion and instalacion.tecnico else '') }}">
                             <input type="hidden" id="id_tecnico" name="id_tecnico" value="{{ salida.id_tecnico if salida else (instalacion.id_tecnico if instalacion else '') }}" required>
@@ -78,8 +79,8 @@
                         {% set tecnico_pre = salida.tecnico if salida else (instalacion.tecnico if instalacion else None) %}
                         <div id="selected_tecnico" class="mt-2" style="display: {% if tecnico_pre %}block{% else %}none{% endif %};">
                             <div class="alert alert-info py-2 mb-0">
-                                <i class="fas fa-user-cog me-2"></i>
-                                <strong>Técnico:</strong> <span id="selected_tecnico_info">{% if tecnico_pre %}{{ tecnico_pre.nom }} — {{ tecnico_pre.telephone }}{% endif %}</span>
+                                <i class="fas {% if destinatario_amplio %}fa-user{% else %}fa-user-cog{% endif %} me-2"></i>
+                                <strong>{% if destinatario_amplio %}Destinatario{% else %}Técnico{% endif %}:</strong> <span id="selected_tecnico_info">{% if tecnico_pre %}{{ tecnico_pre.nom }} — {{ tecnico_pre.telephone }}{% if destinatario_amplio %} ({{ categoria_operateur_label(tecnico_pre.categoria) }}){% endif %}{% endif %}</span>
                                 <button type="button" class="btn btn-sm btn-outline-secondary ms-2" id="clearTecnicoBtn"><i class="fas fa-times"></i></button>
                             </div>
                         </div>

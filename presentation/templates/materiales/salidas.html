@@ -4,7 +4,7 @@
 
 {% block page_icon %}<i class="fas fa-clipboard-list" aria-hidden="true"></i>{% endblock %}
 {% block page_title %}Salidas de material{% endblock %}
-{% block page_subtitle %}Registro de asignaciones a técnicos{% endblock %}
+{% block page_subtitle %}Registro de asignaciones de material{% endblock %}
 {% block page_actions %}
 <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#tipoSalidaModal">
     <i class="fas fa-plus me-1"></i>Nueva salida
@@ -61,7 +61,7 @@
                                 <div class="bnb-search__segment bnb-search__segment--field">
                                     <label class="bnb-search__label" for="search">Buscar</label>
                                     <input type="text" class="bnb-search__inline" id="search" name="search"
-                                           value="{{ search_query }}" placeholder="Cliente, teléfono, técnico, material…"
+                                           value="{{ search_query }}" placeholder="Cliente, teléfono, destinatario, material…"
                                            autocomplete="off">
                                 </div>
                                 <div class="bnb-search__segment" data-bnb-placeholder="Todos">
@@ -81,15 +81,15 @@
                                 </div>
                                 <div class="bnb-search__segment" data-bnb-placeholder="Todos">
                                     <button type="button" class="bnb-search__trigger" aria-expanded="false" aria-haspopup="listbox" aria-controls="bnb-panel-tecnico">
-                                        <span class="bnb-search__label">Técnico</span>
+                                        <span class="bnb-search__label">Destinatario</span>
                                         <span class="bnb-search__value">Todos</span>
                                     </button>
                                     <div class="bnb-search__panel" id="bnb-panel-tecnico" hidden>
-                                        <div class="bnb-search__choices" data-bnb-for="tecnico" role="listbox" aria-label="Técnico"></div>
+                                        <div class="bnb-search__choices" data-bnb-for="tecnico" role="listbox" aria-label="Destinatario"></div>
                                         <select class="bnb-search__native" id="tecnico" name="tecnico" tabindex="-1" aria-hidden="true">
                                             <option value="">Todos</option>
                                             {% for t in tecnicos %}
-                                            <option value="{{ t.id }}" {% if filters.get('tecnico') and filters.get('tecnico')|int == t.id %}selected{% endif %}>{{ t.nom }}</option>
+                                            <option value="{{ t.id }}" {% if filters.get('tecnico') and filters.get('tecnico')|int == t.id %}selected{% endif %}>{{ t.nom }} — {{ categoria_operateur_label(t.categoria) }}</option>
                                             {% endfor %}
                                         </select>
                                     </div>
@@ -196,7 +196,7 @@
 
                             <th class="text-white">Tipo</th>
 
-                            <th class="text-white">Técnico</th>
+                            <th class="text-white">Destinatario</th>
 
                             <th class="text-white">Cliente</th>
 

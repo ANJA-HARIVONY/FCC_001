@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Ficha técnico — {{ tecnico.nom }}{% endblock %}
+{% block title %}Ficha de materiales — {{ tecnico.nom }}{% endblock %}
 
-{% block page_icon %}<i class="fas fa-user-cog" aria-hidden="true"></i>{% endblock %}
+{% block page_icon %}<i class="fas fa-toolbox" aria-hidden="true"></i>{% endblock %}
 {% block page_title %}{{ tecnico.nom }}{% endblock %}
 {% block page_subtitle %}{{ categoria_label }} — {{ tecnico.agencia.nombre if tecnico.agencia else '' }}{% endblock %}
 {% block page_actions %}
@@ -20,7 +20,7 @@
 {% block content %}
 <div class="container-fluid px-0">
     <div class="card content-card mb-4">
-        <div class="card-header"><h5 class="mb-0">Datos del técnico</h5></div>
+        <div class="card-header"><h5 class="mb-0">{% if tecnico.categoria == 'tecnico' %}Datos del técnico{% else %}Datos de atención al cliente{% endif %}</h5></div>
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4"><strong>Teléfono:</strong> {{ tecnico.telephone }}</div>
@@ -68,7 +68,7 @@
             {% else %}
             <div class="text-center py-5 px-3">
                 <i class="fas fa-toolbox fa-3x text-muted mb-3"></i>
-                <h5 class="text-muted">No hay materiales registrados para este técnico.</h5>
+                <h5 class="text-muted">No hay materiales registrados para este usuario.</h5>
             </div>
             {% endif %}
         </div>
