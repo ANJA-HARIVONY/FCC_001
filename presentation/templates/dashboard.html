@@ -485,6 +485,10 @@
 {% endif %}
 {% endblock %}
 
+{% block chart_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/print-report.js') }}"></script>
 <script src="{{ url_for('static', filename='js/materiales-copy.js') }}"></script>
@@ -1285,8 +1289,10 @@ function applyInitialFilters() {
     if (lastOperateursData.length) {
         createOperateursChart(lastOperateursData);
     }
-    // Aligner les KPI avec la periode restauree (URL/cookie), pas uniquement avec le rendu serveur initial.
-    loadDashboardData(currentPeriod);
+    // Le HTML a déjà les KPI de la période rendue. L'API ne repart que si le cookie en demande une autre.
+    if (currentPeriod !== {{ current_period|tojson }}) {
+        loadDashboardData(currentPeriod);
+    }
 
     if (!hasUrlPeriod && !hasUrlView && !hasUrlOpChart && canUseSavedFilters && (saved.period || saved.viewType || saved.operatorChartType)) {
         showFiltersFeedback();

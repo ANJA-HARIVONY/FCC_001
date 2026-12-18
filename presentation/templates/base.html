@@ -21,7 +21,7 @@
     <link href="{{ url_for('static', filename='css/style.css', v='20261218b') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/layout-shell.css', v='20261107b') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/bnb-search.css', v='20261029b') }}" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block chart_js %}{% endblock %}
 </head>
 <body class="app-layout-v2 app-theme-connexia fixed-sidebar fixed-header{% if current_user.is_authenticated %} has-sidebar{% endif %}">
     <script>

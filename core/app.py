@@ -2680,6 +2680,17 @@ def _instalaciones_dashboard(ciudad_id, agencia_id):
     )
 
 
+def _dashboard_status_totals(query):
+    """Compte les statuts en SQL, sans charger les incidencias de la période."""
+    total, resolus, attente, bitrix = query.with_entities(
+        func.count(Incident.id),
+        func.coalesce(func.sum(case((Incident.status == 'Solucionadas', 1), else_=0)), 0),
+        func.coalesce(func.sum(case((Incident.status == 'Pendiente', 1), else_=0)), 0),
+        func.coalesce(func.sum(case((Incident.status == 'Bitrix', 1), else_=0)), 0),
+    ).one()
+    return int(total or 0), int(resolus or 0), int(attente or 0), int(bitrix or 0)
+
+
 @app.route('/')
 @login_required
 def dashboard():
@@ -2694,12 +2705,9 @@ def dashboard():
         start_date, end_date, ciudad_id, agencia_id,
     )
     
-    incidents_periode = query.all()
-    
-    total_incidents = len(incidents_periode)
-    incidents_resolus = len([i for i in incidents_periode if i.status == 'Solucionadas'])
-    incidents_attente = len([i for i in incidents_periode if i.status == 'Pendiente'])
-    incidents_bitrix = len([i for i in incidents_periode if i.status == 'Bitrix'])
+    total_incidents, incidents_resolus, incidents_attente, incidents_bitrix = (
+        _dashboard_status_totals(query)
+    )
 
     instalaciones_dia = _instalaciones_dashboard(ciudad_id, agencia_id)
     
@@ -2777,8 +2785,10 @@ def aide():
 # Routes CRUD pour les clients
 def _paginated_clients_from_request():
     """Lista paginada y metadatos de filtros (lista y export Excel)."""
+    from core.services.materiales_service import clamp_list_per_page
+
     page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 50, type=int)
+    per_page = clamp_list_per_page(request.args.get('per_page', type=int))
     sort_by = request.args.get('sort', 'id')
     sort_order = request.args.get('order', 'desc')
 
@@ -2800,7 +2810,7 @@ def _paginated_clients_from_request():
             ciudad_filter = ''
             ciudad_id = None
 
-    query = scoped_clients_query()
+    query = scoped_clients_query().options(joinedload(Client.ciudad_row))
 
     if search_query:
         query = query.filter(
@@ -2836,18 +2846,26 @@ def _paginated_clients_from_request():
             Client.adresse.asc() if sort_order == 'asc' else Client.adresse.desc()
         )
     elif sort_by == 'incidents':
-        query = query.outerjoin(Incident).group_by(Client.id).order_by(
-            func.count(Incident.id).asc() if sort_order == 'asc' else func.count(Incident.id).desc()
+        incident_count_sq = (
+            db.session.query(
+                Incident.id_client.label('id_client'),
+                func.count(Incident.id).label('cnt'),
+            )
+            .group_by(Incident.id_client)
+            .subquery()
         )
+        count_col = func.coalesce(incident_count_sq.c.cnt, 0)
+        query = query.outerjoin(
+            incident_count_sq, incident_count_sq.c.id_client == Client.id
+        ).order_by(count_col.asc() if sort_order == 'asc' else count_col.desc())
 
     clients_paginated = query.paginate(
         page=page,
         per_page=per_page,
         error_out=False
     )
+    _attach_client_incident_counts(clients_paginated.items)
 
-    villes = scoped_clients_query().with_entities(Client.ville).distinct().order_by(Client.ville).all()
-    villes_list = [ville[0] for ville in villes if ville[0]]
     ciudades = ciudades_for_current_user()
 
     return {
@@ -2859,11 +2877,26 @@ def _paginated_clients_from_request():
         'categorias_cliente': CATEGORIAS_CLIENTE,
         'categoria_cliente_labels': CATEGORIA_CLIENTE_LABELS,
         'ciudades': ciudades,
-        'villes_list': villes_list,
         'per_page': per_page,
         'sort_by': sort_by,
         'sort_order': sort_order,
     }
+
+
+def _attach_client_incident_counts(clients):
+    """Un COUNT groupé pour la page, à la place de client.incidents|length."""
+    ids = [client.id for client in clients]
+    counts = {}
+    if ids:
+        rows = (
+            db.session.query(Incident.id_client, func.count(Incident.id))
+            .filter(Incident.id_client.in_(ids))
+            .group_by(Incident.id_client)
+            .all()
+        )
+        counts = {client_id: int(total or 0) for client_id, total in rows}
+    for client in clients:
+        client.incident_count = counts.get(client.id, 0)
 
 
 @app.route('/clients')
@@ -3031,10 +3064,12 @@ def fiche_client(id):
     slots_left = max(0, MAX_INSTALACION_FOTOS - len(instalacion_fotos))
 
     radius_info = None
+    radius_defer_probe = False
     if radius_enabled():
         try:
             force = request.args.get('radius_refresh', '').strip() in ('1', 'true', 'yes')
-            radius_info = get_client_radius_info(client, force=force)
+            radius_defer_probe = not force
+            radius_info = get_client_radius_info(client, force=force, probe=bool(force))
             db.session.commit()
         except Exception:
             db.session.rollback()
@@ -3054,6 +3089,7 @@ def fiche_client(id):
         return_url=return_url,
         radius_info=radius_info,
         radius_enabled=radius_enabled(),
+        radius_defer_probe=radius_defer_probe,
         instalacion_fotos=instalacion_fotos,
         max_fotos=MAX_INSTALACION_FOTOS,
         slots_left=slots_left,
@@ -3450,16 +3486,22 @@ def nouveau_incident():
         flash(gettext('Incidencia creada con éxito!'), 'success')
         return redirect(url_for('incidents'))
 
-    clients_query = Client.query.order_by(Client.nom)
+    clients_query = scoped_clients_query()
     if not sees_all_movements():
         clients_query = clients_query.filter(Client.id_ciudad == current_user.id_ciudad)
-    clients = clients_query.all()
+    clients_count = clients_query.count()
     preselected_client_id = request.args.get('client', type=int) or request.args.get('id_client', type=int)
-    if preselected_client_id and not user_can_access_client(db.session.get(Client, preselected_client_id)):
-        preselected_client_id = None
+    preselected_client = None
+    if preselected_client_id:
+        chosen = db.session.get(Client, preselected_client_id)
+        if chosen and user_can_access_client(chosen) and client_in_movement_ciudad(chosen):
+            preselected_client = _client_search_payload(chosen)
+        else:
+            preselected_client_id = None
     return render_template(
         'nouveau_incident.html',
-        clients=clients,
+        clients_count=clients_count,
+        preselected_client=preselected_client,
         preselected_client_id=preselected_client_id,
     )
 
@@ -3602,12 +3644,13 @@ def modifier_incident(id):
         flash(gettext('Incidencia modificada con éxito!'), 'success')
         return redirect(next_url)
 
-    clients_query = Client.query.order_by(Client.nom)
-    if not sees_all_movements():
-        clients_query = clients_query.filter(Client.id_ciudad == current_user.id_ciudad)
-    clients = clients_query.all()
     ref_bitrix_display = incident.ref_bitrix or (_extract_ref_bitrix(incident.observations) if incident.status == 'Bitrix' else '')
-    return render_template('modifier_incident.html', incident=incident, clients=clients, next_url=next_url, ref_bitrix_display=ref_bitrix_display)
+    return render_template(
+        'modifier_incident.html',
+        incident=incident,
+        next_url=next_url,
+        ref_bitrix_display=ref_bitrix_display,
+    )
 
 @app.route('/incidents/<int:id>/supprimer', methods=['POST'])
 def supprimer_incident(id):
@@ -3621,31 +3664,50 @@ def supprimer_incident(id):
     flash(gettext('Incidencia eliminada con éxito!'), 'success')
     return redirect(url_for('incidents'))
 
+CLIENT_SEARCH_LIMIT = 20
+
+
+def _client_search_payload(client):
+    return {
+        'id': client.id,
+        'nom': client.nom,
+        'telephone': client.telephone,
+        'ville': client.ville,
+        'id_ciudad': client.id_ciudad,
+        'adresse': client.adresse,
+        'ip_router': client.ip_router,
+        'ip_antea': client.ip_antea,
+        'categoria': client.categoria,
+        'categoria_label': categoria_cliente_label(client.categoria),
+    }
+
+
 # API pour les données des clients (pour l'auto-complétion)
 @app.route('/api/clients-search')
 def api_clients_search():
-    """API pour la recherche de clients avec auto-complétion"""
+    """Recherche de clients. `q` (2 caractères minimum) ou `id`, au plus 20 lignes."""
     clients_query = scoped_clients_query()
     if request.args.get('movimiento') == '1' and not sees_all_movements():
         clients_query = clients_query.filter(Client.id_ciudad == current_user.id_ciudad)
-    clients = clients_query.order_by(Client.nom).all()
-    clients_data = []
-    
-    for client in clients:
-        clients_data.append({
-            'id': client.id,
-            'nom': client.nom,
-            'telephone': client.telephone,
-            'ville': client.ville,
-            'id_ciudad': client.id_ciudad,
-            'adresse': client.adresse,
-            'ip_router': client.ip_router,
-            'ip_antea': client.ip_antea,
-            'categoria': client.categoria,
-            'categoria_label': categoria_cliente_label(client.categoria),
-        })
-    
-    return jsonify(clients_data)
+
+    client_id = request.args.get('id', type=int)
+    if client_id:
+        clients_query = clients_query.filter(Client.id == client_id)
+    else:
+        term = (request.args.get('q') or '').strip()
+        if len(term) < 2:
+            return jsonify([])
+        clients_query = clients_query.filter(
+            db.or_(
+                Client.nom.contains(term),
+                Client.telephone.contains(term),
+                Client.ville.contains(term),
+                Client.adresse.contains(term),
+            )
+        )
+
+    clients = clients_query.order_by(Client.nom).limit(CLIENT_SEARCH_LIMIT).all()
+    return jsonify([_client_search_payload(client) for client in clients])
 
 # API pour les données du dashboard selon la période
 @app.route('/dashboard-data')
@@ -3662,13 +3724,9 @@ def dashboard_data():
         start_date, end_date, ciudad_id, agencia_id,
     )
     
-    incidents_periode = query.all()
-    
-    # Calculer les statistiques
-    total_incidents = len(incidents_periode)
-    incidents_resolus = len([i for i in incidents_periode if i.status == 'Solucionadas'])
-    incidents_attente = len([i for i in incidents_periode if i.status == 'Pendiente'])
-    incidents_bitrix = len([i for i in incidents_periode if i.status == 'Bitrix'])
+    total_incidents, incidents_resolus, incidents_attente, incidents_bitrix = (
+        _dashboard_status_totals(query)
+    )
     
     # Données par opérateur pour la période
     operateurs_query = _dashboard_period_query(

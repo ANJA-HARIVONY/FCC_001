@@ -19,13 +19,20 @@
         }
     }
 
-    async function loadClients() {
-        try {
-            const r = await fetch('/api/clients-search?movimiento=1');
-            if (r.ok) clientsData = await r.json();
-        } catch (e) {
-            console.error('Error cargando clientes', e);
+    async function searchClientsRemote(query) {
+        const term = (query || '').trim();
+        if (term.length < 2) {
+            clientsData = [];
+            return [];
         }
+        try {
+            const r = await fetch('/api/clients-search?movimiento=1&q=' + encodeURIComponent(term));
+            clientsData = r.ok ? await r.json() : [];
+        } catch (e) {
+            console.error('Error buscando clientes', e);
+            clientsData = [];
+        }
+        return clientsData;
     }
 
     function searchItems(data, query, fields) {
@@ -36,7 +43,7 @@
         ).slice(0, 10);
     }
 
-    function setupAutocomplete(inputId, hiddenId, dropdownId, selectedBoxId, selectedInfoId, clearBtnId, dataLoader, searchFields, renderItem, onSelect) {
+    function setupAutocomplete(inputId, hiddenId, dropdownId, selectedBoxId, selectedInfoId, clearBtnId, dataLoader, searchFields, renderItem, onSelect, remoteSearch) {
         const input = document.getElementById(inputId);
         const hidden = document.getElementById(hiddenId);
         const dropdown = document.getElementById(dropdownId);
@@ -55,15 +62,35 @@
             dropdown.style.display = 'block';
         }
 
+        let remoteTimer = null;
+
+        function runSearch(resetSelection) {
+            if (resetSelection) {
+                hidden.value = '';
+                if (selectedBox) selectedBox.style.display = 'none';
+            }
+            const query = input.value;
+            if (remoteSearch) {
+                if (query.trim().length < 2) {
+                    dropdown.style.display = 'none';
+                    return;
+                }
+                clearTimeout(remoteTimer);
+                remoteTimer = setTimeout(async function () {
+                    showResults(await remoteSearch(query));
+                }, 250);
+                return;
+            }
+            showResults(searchItems(dataLoader(), query, searchFields));
+        }
+
         input.addEventListener('input', function () {
-            hidden.value = '';
-            if (selectedBox) selectedBox.style.display = 'none';
-            showResults(searchItems(dataLoader(), input.value, searchFields));
+            runSearch(true);
         });
 
         input.addEventListener('focus', function () {
-            if (input.value.length >= 2) {
-                showResults(searchItems(dataLoader(), input.value, searchFields));
+            if (input.value.trim().length >= 2) {
+                runSearch(false);
             }
         });
 
@@ -155,7 +182,7 @@
         const tipoSalida = form ? (form.dataset.tipoSalida || '') : '';
         destinatarioAmplio = tipoSalida === 'uso_interno' || tipoSalida === 'incidencia';
 
-        await Promise.all([loadTecnicos(), loadClients()]);
+        await loadTecnicos();
 
         setupAutocomplete(
             'tecnico_search', 'id_tecnico', 'tecnico_dropdown',
@@ -190,7 +217,8 @@
                     <small class="text-muted">${item.telephone} — ${item.ville}</small>
                 </a>`;
             },
-            item => item.nom
+            item => item.nom,
+            searchClientsRemote
         );
 
         setupLineas();

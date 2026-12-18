@@ -222,9 +222,9 @@
                             <div class="col-sm-4"><strong>Estado de la conexión:</strong></div>
                             <div class="col-sm-8">
                                 {% if conn_on %}
-                                <span class="badge bg-success">{{ d.get('connection_status_label') or 'En línea' }}</span>
+                                <span id="radius-connection-badge" class="badge bg-success">{{ d.get('connection_status_label') or 'En línea' }}</span>
                                 {% else %}
-                                <span class="badge bg-warning text-dark">{{ d.get('connection_status_label') or 'Desconectada' }}</span>
+                                <span id="radius-connection-badge" class="badge bg-warning text-dark">{{ d.get('connection_status_label') or 'Desconectada' }}</span>
                                 {% endif %}
                             </div>
                         </div>
@@ -706,4 +706,22 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/instalaciones-detalle.js') }}"></script>
+{% if radius_defer_probe %}
+<script>
+(function () {
+    var badge = document.getElementById('radius-connection-badge');
+    if (!badge) return;
+    fetch('/api/clients/{{ client.id }}/radius', { credentials: 'same-origin' })
+        .then(function (response) { return response.json(); })
+        .then(function (payload) {
+            var data = payload && payload.data && payload.data.data;
+            if (!data) return;
+            var online = !!(data.online || data.connection_status === 'online');
+            badge.textContent = data.connection_status_label || (online ? 'En línea' : 'Desconectada');
+            badge.className = online ? 'badge bg-success' : 'badge bg-warning text-dark';
+        })
+        .catch(function () {});
+})();
+</script>
+{% endif %}
 {% endblock %} 

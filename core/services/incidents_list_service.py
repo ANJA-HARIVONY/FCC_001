@@ -83,9 +83,11 @@ def get_bitrix_status_filter_choices():
 
 def get_incidents_list_params(request):
     """Lee parámetros de la URL de /incidents."""
+    from core.services.materiales_service import clamp_list_per_page
+
     return {
         'page': request.args.get('page', 1, type=int),
-        'per_page': request.args.get('per_page', 50, type=int),
+        'per_page': clamp_list_per_page(request.args.get('per_page', type=int)),
         'sort_by': request.args.get('sort', 'fecha'),
         'sort_order': request.args.get('order', 'desc'),
         'status_filter': request.args.get('status', ''),

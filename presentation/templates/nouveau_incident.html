@@ -48,7 +48,7 @@
                                     <div class="form-text">
                                         <small class="text-muted">
                                             <i class="fas fa-info-circle me-1"></i>
-                                            Escriba para buscar entre {{ clients|length }} clientes
+                                            Escriba al menos 2 caracteres para buscar entre {{ clients_count }} clientes
                                         </small>
                                     </div>
                                 </div>
@@ -117,34 +117,19 @@
 // Variables globales
 let clientsData = [];
 let selectedClientId = null;
+let clientSearchTimer = null;
 
-// Charger les données des clients depuis l'API
-async function loadClientsData() {
-    try {
-        const response = await fetch('/api/clients-search?movimiento=1');
-        if (response.ok) {
-            clientsData = await response.json();
-        } else {
-            console.error('Erreur lors du chargement des clients');
-        }
-    } catch (error) {
-        console.error('Erreur lors du chargement des clients', error);
-    }
-}
-
-// Fonction de recherche de clients
-function searchClients(query) {
-    if (!query || query.length < 2) {
+async function searchClients(query) {
+    const term = (query || '').trim();
+    if (term.length < 2) {
         return [];
     }
-    
-    const searchTerm = query.toLowerCase();
-    return clientsData.filter(client => 
-        client.nom.toLowerCase().includes(searchTerm) ||
-        client.telephone.toLowerCase().includes(searchTerm) ||
-        client.ville.toLowerCase().includes(searchTerm) ||
-        client.adresse.toLowerCase().includes(searchTerm)
-    ).slice(0, 10); // Limiter à 10 résultats
+    const response = await fetch('/api/clients-search?movimiento=1&q=' + encodeURIComponent(term));
+    if (!response.ok) {
+        return [];
+    }
+    clientsData = await response.json();
+    return clientsData;
 }
 
 // Fonction pour afficher les résultats de recherche
@@ -225,13 +210,18 @@ function clearClientSelection() {
 // Gestionnaire d'événements pour la recherche
 document.getElementById('client_search').addEventListener('input', function(e) {
     const query = e.target.value;
-    
-    if (query.length >= 2) {
-        const results = searchClients(query);
-        displaySearchResults(results);
-    } else {
+    clearTimeout(clientSearchTimer);
+    if (query.trim().length < 2) {
         document.getElementById('client_dropdown').style.display = 'none';
+        return;
     }
+    clientSearchTimer = setTimeout(async function () {
+        try {
+            displaySearchResults(await searchClients(query));
+        } catch (error) {
+            console.error('Erreur lors de la recherche de clients', error);
+        }
+    }, 250);
 });
 
 // Gestionnaire pour masquer le dropdown quand on clique ailleurs
@@ -268,11 +258,11 @@ document.querySelector('form').addEventListener('submit', function(e) {
 });
 
 // Initialisation au chargement de la page
-document.addEventListener('DOMContentLoaded', async function() {
-    await loadClientsData();
-    const preselectedClientId = {{ preselected_client_id|default('null') }};
-    if (preselectedClientId) {
-        selectClient(preselectedClientId);
+document.addEventListener('DOMContentLoaded', function() {
+    const preselectedClient = {{ preselected_client|tojson }};
+    if (preselectedClient && preselectedClient.id) {
+        clientsData = [preselectedClient];
+        selectClient(preselectedClient.id);
         document.getElementById('intitule').focus();
     } else {
         document.getElementById('client_search').focus();

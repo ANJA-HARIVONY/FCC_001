@@ -37,15 +37,18 @@
                         <input type="hidden" name="next" value="{{ next_url }}">
                         <div class="row">
                             <div class="col-md-6 mb-3">
-                                <label for="id_client" class="form-label">Cliente <span class="text-danger">*</span></label>
-                                <select class="form-select" id="id_client" name="id_client" required>
-                                    <option value="">Seleccionar un cliente</option>
-                                    {% for client in clients %}
-                                    <option value="{{ client.id }}" {% if client.id == incident.id_client %}selected{% endif %}>
-                                        {{ client.nom }} - {{ client.adresse }}
-                                    </option>
-                                    {% endfor %}
-                                </select>
+                                <label for="client_search" class="form-label">Cliente <span class="text-danger">*</span></label>
+                                <div class="position-relative">
+                                    <input type="text" class="form-control" id="client_search"
+                                           value="{{ incident.client.nom if incident.client else '' }}"
+                                           placeholder="Buscar cliente por nombre, teléfono o ciudad..."
+                                           autocomplete="off">
+                                    <input type="hidden" id="id_client" name="id_client" value="{{ incident.id_client }}" required>
+                                    <div id="client_dropdown" class="dropdown-menu w-100" style="max-height: 300px; overflow-y: auto; display: none;"></div>
+                                    <div class="form-text">
+                                        <small class="text-muted">Escriba al menos 2 caracteres para cambiar de cliente.</small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <p class="small text-muted mb-1"><i class="fas fa-user me-1"></i>Creado por: <strong>{{ incident.operateur.nom }}</strong></p>
@@ -101,6 +104,56 @@
     </div>
 </div>
 <script>
+(function () {
+    const input = document.getElementById('client_search');
+    const hidden = document.getElementById('id_client');
+    const dropdown = document.getElementById('client_dropdown');
+    const initialName = input.value;
+    let timer = null;
+    let rows = [];
+
+    function hide() {
+        dropdown.style.display = 'none';
+    }
+
+    input.addEventListener('input', function () {
+        if (input.value !== initialName) {
+            hidden.value = '';
+        }
+        clearTimeout(timer);
+        const term = input.value.trim();
+        if (term.length < 2) {
+            hide();
+            return;
+        }
+        timer = setTimeout(async function () {
+            const response = await fetch('/api/clients-search?movimiento=1&q=' + encodeURIComponent(term));
+            rows = response.ok ? await response.json() : [];
+            dropdown.innerHTML = rows.length
+                ? rows.map(function (client) {
+                    return '<a href="#" class="dropdown-item" data-id="' + client.id + '"><strong></strong></a>';
+                }).join('')
+                : '<div class="dropdown-item-text text-muted">No se encontraron clientes</div>';
+            dropdown.querySelectorAll('[data-id]').forEach(function (link, index) {
+                const client = rows[index];
+                link.querySelector('strong').textContent = client.nom;
+                link.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    hidden.value = String(client.id);
+                    input.value = client.nom;
+                    hide();
+                });
+            });
+            dropdown.style.display = 'block';
+        }, 250);
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!input.contains(event.target) && !dropdown.contains(event.target)) {
+            hide();
+        }
+    });
+})();
 document.getElementById('status').addEventListener('change', function() {
     var group = document.getElementById('ref_bitrix_group');
     group.style.display = this.value === 'Bitrix' ? 'block' : 'none';

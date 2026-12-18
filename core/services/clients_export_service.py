@@ -53,7 +53,7 @@ def _client_row(client):
         ciudad,
         client.ip_router or '',
         client.ip_antea or '',
-        len(client.incidents or []),
+        int(getattr(client, 'incident_count', 0) or 0),
     )
 
 

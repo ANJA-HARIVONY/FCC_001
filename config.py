@@ -128,9 +128,12 @@ class DevelopmentConfig(Config):
         'sqlite:///' + os.path.join(_instance_path, 'fcc_001.db')
     )
 
-    # Logs détaillés
+    # Logs détaillés. L'echo SQL se demande explicitement : il noie Gunicorn
+    # et ralentit chaque page en local Docker.
     LOG_LEVEL = 'DEBUG'
-    SQLALCHEMY_ECHO = True
+    SQLALCHEMY_ECHO = os.environ.get('SQLALCHEMY_ECHO', '').strip().lower() in (
+        '1', 'true', 'yes', 'on',
+    )
 
     # HTTP local (localhost) : un cookie Secure n'est pas envoyé par le navigateur,
     # la session CSRF se perd et le login affiche un 403.

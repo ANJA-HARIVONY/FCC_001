@@ -323,15 +323,16 @@ def apply_cpe_ping_status(data: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def _refresh_days_remaining(payload: dict[str, Any]) -> dict[str, Any]:
-    """Recalcula days_remaining y estado online vía ping CPE."""
+def _refresh_days_remaining(payload: dict[str, Any], *, probe: bool = True) -> dict[str, Any]:
+    """Recalcula days_remaining. El ping CPE solo si probe=True."""
     data = payload.get('data')
     if not isinstance(data, dict):
         return payload
     data = dict(data)
     if data.get('expiry'):
         data['days_remaining'] = _days_remaining(data.get('expiry'))
-    data = apply_cpe_ping_status(data)
+    if probe:
+        data = apply_cpe_ping_status(data)
     payload = dict(payload)
     payload['data'] = data
     return payload
@@ -1087,7 +1088,7 @@ def write_cache(client, payload: dict[str, Any]) -> None:
     client.radius_cache_at = datetime.now()
 
 
-def get_client_radius_info(client, force: bool = False) -> dict[str, Any]:
+def get_client_radius_info(client, force: bool = False, probe: bool = True) -> dict[str, Any]:
     """Punto de entrada: cache 5 min o resolución vía username_radius."""
     if not radius_enabled():
         return {
@@ -1106,7 +1107,7 @@ def get_client_radius_info(client, force: bool = False) -> dict[str, Any]:
             if cached_for is None and isinstance(cached.get('data'), dict):
                 cached_for = (cached['data'].get('username') or '').strip()
             if (cached_for or '') == current_username:
-                result = _refresh_days_remaining(cached)
+                result = _refresh_days_remaining(cached, probe=probe)
                 if result.get('status') == 'ok' and isinstance(result.get('data'), dict):
                     updated = sync_client_from_radius(client, result['data'])
                     if updated:
@@ -1121,7 +1122,7 @@ def get_client_radius_info(client, force: bool = False) -> dict[str, Any]:
     result['cache_age_minutes'] = 0
     if not result.get('fetched_at'):
         result['fetched_at'] = datetime.now().isoformat(timespec='seconds')
-    result = _refresh_days_remaining(result)
+    result = _refresh_days_remaining(result, probe=probe)
     if result.get('status') == 'ok' and isinstance(result.get('data'), dict):
         updated = sync_client_from_radius(client, result['data'])
         if updated:

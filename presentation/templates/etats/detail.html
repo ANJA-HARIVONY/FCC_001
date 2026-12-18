@@ -2,6 +2,10 @@
 
 {% block title %}{{ etat.titre }} - Informes{% endblock %}
 
+{% block chart_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
 {% block page_icon %}
 {% if etat.statut == 'generated' %}<i class="fas fa-file-lines" aria-hidden="true"></i>
 {% elif etat.statut == 'generating' %}<i class="fas fa-spinner fa-spin" aria-hidden="true"></i>

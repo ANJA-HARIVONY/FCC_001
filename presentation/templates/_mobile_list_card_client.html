@@ -5,7 +5,7 @@
 {% if variant == 'recurrent' %}
     {% set incidents_count = client.incidents %}
 {% else %}
-    {% set incidents_count = client.incidents|length %}
+    {% set incidents_count = client.incident_count if client.incident_count is defined else client.incidents|length %}
 {% endif %}
 <article class="mobile-list-card">
     <div class="mobile-list-card__head">

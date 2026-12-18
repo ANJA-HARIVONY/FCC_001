@@ -188,7 +188,7 @@
                                     data-export-ciudad="{{ (client.ciudad_row.nombre if client.ciudad_row else '')|e }}"
                                     data-export-ip-router="{{ (client.ip_router or '')|e }}"
                                     data-export-ip-antea="{{ (client.ip_antea or '')|e }}"
-                                    data-export-incidencias="{{ client.incidents|length }}">
+                                    data-export-incidencias="{{ client.incident_count }}">
                                     <td><strong>#{{ client.id }}</strong></td>
                                     <td class="col-categoria-icon text-center">
                                         {% include '_cliente_corporativo_icon.html' %}
@@ -203,7 +203,7 @@
                                     <td><code><a href="http://{{ client.ip_router }}" target="_blank">{{ client.ip_router }}</a></code></td>
                                     <td><code><a href="http://{{ client.ip_antea }}" target="_blank">{{ client.ip_antea }}</a></code></td>
                                     <td class="col-inc text-center">
-                                        <span class="badge bg-secondary">{{ client.incidents|length }}</span>
+                                        <span class="badge bg-secondary">{{ client.incident_count }}</span>
                                     </td>
                                     <td>
                                         <div class="btn-group" role="group">
@@ -255,7 +255,7 @@
                                 <!-- Bouton Précédent -->
                                 {% if clients.has_prev %}
                                     <li class="page-item">
-                                        <a class="page-link" href="{{ url_for('clients', page=clients.prev_num, per_page=per_page, ville=ville_filter, ciudad=ciudad_filter, categoria=categoria_filter, search=search_query) }}">
+                                        <a class="page-link" href="{{ url_for('clients', page=clients.prev_num, per_page=per_page, ville=ville_filter, ciudad=ciudad_filter, categoria=categoria_filter, search=search_query, sort=sort_by, order=sort_order) }}">
                                             <i class="fas fa-chevron-left"></i> Anterior
                                         </a>
                                     </li>
@@ -270,7 +270,7 @@
                                     {% if page_num %}
                                         {% if page_num != clients.page %}
                                             <li class="page-item">
-                                                <a class="page-link" href="{{ url_for('clients', page=page_num, per_page=per_page, ville=ville_filter, ciudad=ciudad_filter, categoria=categoria_filter, search=search_query) }}">
+                                                <a class="page-link" href="{{ url_for('clients', page=page_num, per_page=per_page, ville=ville_filter, ciudad=ciudad_filter, categoria=categoria_filter, search=search_query, sort=sort_by, order=sort_order) }}">
                                                     {{ page_num }}
                                                 </a>
                                             </li>
@@ -289,7 +289,7 @@
                                 <!-- Bouton Suivant -->
                                 {% if clients.has_next %}
                                     <li class="page-item">
-                                        <a class="page-link" href="{{ url_for('clients', page=clients.next_num, per_page=per_page, ville=ville_filter, ciudad=ciudad_filter, categoria=categoria_filter, search=search_query) }}">
+                                        <a class="page-link" href="{{ url_for('clients', page=clients.next_num, per_page=per_page, ville=ville_filter, ciudad=ciudad_filter, categoria=categoria_filter, search=search_query, sort=sort_by, order=sort_order) }}">
                                             Siguiente <i class="fas fa-chevron-right"></i>
                                         </a>
                                     </li>
