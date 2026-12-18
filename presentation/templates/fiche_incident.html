@@ -76,7 +76,9 @@
                     <hr>
                     <div class="mb-3">
                         {% if incident.status == 'Bitrix' %}
+                            {% with auto_load=bitrix_auto_load|default(false) %}
                             {% include '_bitrix_status.html' %}
+                            {% endwith %}
                         {% else %}
                             <div class="card status-detail-card shadow-sm">
                                 <div class="card-header d-flex align-items-center">

@@ -569,6 +569,8 @@ def apply_security_headers(response):
             'Strict-Transport-Security',
             'max-age=31536000; includeSubDomains',
         )
+    if request.path.startswith('/static/'):
+        response.headers['Cache-Control'] = 'public, max-age=604800'
     return response
 
 
@@ -662,6 +664,7 @@ class Incident(db.Model):
     bitrix_changed_at = db.Column(db.DateTime, nullable=True)
     bitrix_priority = db.Column(db.String(2), nullable=True)
     bitrix_moved_at = db.Column(db.DateTime, nullable=True)
+    bitrix_last_error = db.Column(db.String(255), nullable=True)
     id_operateur = db.Column(db.Integer, db.ForeignKey('operateur.id'), nullable=False)
     date_heure = db.Column(db.DateTime, nullable=False, default=datetime.now)
     id_operateur_modificacion = db.Column(
@@ -1397,6 +1400,8 @@ def ensure_incident_bitrix_cache_columns():
             statements.append('ALTER TABLE incident ADD COLUMN bitrix_priority VARCHAR(2) NULL')
         if 'bitrix_moved_at' not in columns:
             statements.append('ALTER TABLE incident ADD COLUMN bitrix_moved_at DATETIME NULL')
+        if 'bitrix_last_error' not in columns:
+            statements.append('ALTER TABLE incident ADD COLUMN bitrix_last_error VARCHAR(255) NULL')
         if statements:
             with db.engine.begin() as conn:
                 for sql in statements:
@@ -1789,7 +1794,7 @@ def fetch_bitrix_info_for_incident(incident, force=False):
         return _get_bitrix_task_info(api_url, task_id)
 
     info = fetch_and_cache_bitrix_info(incident, _fetch, force=force)
-    if info and 'error' not in info:
+    if info:
         try:
             db.session.commit()
         except Exception:
@@ -3135,7 +3140,10 @@ def fiche_client(id):
 
 @app.route('/api/clients/<int:id>/radius')
 def api_client_radius_info(id):
-    """API AJAX: datos RADIUS del cliente (cache 5 min, force=1 para refrescar)."""
+    """API AJAX: datos RADIUS del cliente (cache 5 min).
+
+    Sin ping CPE por defecto. force=1 o probe=1 vuelven a consultar y hacen ping.
+    """
     from core.services.radius_service import get_client_radius_info, radius_enabled
 
     client = Client.query.get_or_404(id)
@@ -3144,8 +3152,9 @@ def api_client_radius_info(id):
         return jsonify({'ok': False, 'error': 'Integración RADIUS desactivada.'}), 200
 
     force = request.args.get('force', '').strip() in ('1', 'true', 'yes')
+    probe = force or request.args.get('probe', '').strip().lower() in ('1', 'true', 'yes')
     try:
-        info = get_client_radius_info(client, force=force)
+        info = get_client_radius_info(client, force=force, probe=probe)
         db.session.commit()
     except Exception:
         db.session.rollback()
@@ -3560,13 +3569,25 @@ def fiche_incident(id):
     )
     abrir_comentario = request.args.get('abrir_comentario') == '1'
     can_modify_incident = user_can_modify_incident(incident)
-    bitrix_info = fetch_bitrix_info_for_incident(incident)
-    bitrix_task_extras = build_bitrix_task_extras(incident) if bitrix_info else None
+    from core.services.bitrix_cache_service import (
+        incident_bitrix_info_from_cache,
+        should_fetch_bitrix_from_api,
+    )
+
+    bitrix_info = None
+    bitrix_auto_load = False
+    bitrix_task_extras = None
+    if incident.status == 'Bitrix' and incident.ref_bitrix and bitrix_api_enabled():
+        bitrix_info = incident_bitrix_info_from_cache(incident)
+        bitrix_auto_load = should_fetch_bitrix_from_api(incident)
+        if bitrix_info and 'error' not in bitrix_info:
+            bitrix_task_extras = build_bitrix_task_extras(incident)
     return_url = _resolve_next_url(url_for('incidents'))
     return render_template(
         'fiche_incident.html',
         incident=incident,
         bitrix_info=bitrix_info,
+        bitrix_auto_load=bitrix_auto_load,
         bitrix_task_extras=bitrix_task_extras,
         comentarios=comentarios,
         can_modify_incident=can_modify_incident,

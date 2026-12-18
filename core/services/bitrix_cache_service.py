@@ -37,9 +37,33 @@ def get_bitrix_cache_ttl():
         return DEFAULT_BITRIX_CACHE_TTL
 
 
+def _bitrix_error_cache_fresh(incident):
+    error = (getattr(incident, 'bitrix_last_error', None) or '').strip()
+    if not error or not incident.bitrix_fetched_at:
+        return False
+    age = (datetime.now() - incident.bitrix_fetched_at).total_seconds()
+    return age <= get_bitrix_cache_ttl()
+
+
+def _store_bitrix_error(incident, message):
+    text = str(message or 'Error Bitrix').strip() or 'Error Bitrix'
+    incident.bitrix_last_error = text[:255]
+    incident.bitrix_fetched_at = datetime.now()
+    incident.bitrix_fetch_locked = False
+
+
 def incident_bitrix_info_from_cache(incident):
-    if not incident.bitrix_fetched_at or not incident.bitrix_task_status:
-        return None
+    if incident.bitrix_task_status and incident.bitrix_fetched_at:
+        return _incident_bitrix_success_from_cache(incident)
+    if _bitrix_error_cache_fresh(incident):
+        return {
+            'error': incident.bitrix_last_error,
+            'from_cache': True,
+        }
+    return None
+
+
+def _incident_bitrix_success_from_cache(incident):
     return {
         'task_status': incident.bitrix_task_status,
         'status_label': incident.bitrix_status_label or '',
@@ -68,6 +92,7 @@ def clear_bitrix_cache(incident):
     incident.bitrix_changed_at = None
     incident.bitrix_priority = None
     incident.bitrix_moved_at = None
+    incident.bitrix_last_error = None
 
 
 def apply_bitrix_cache(incident, info):
@@ -86,6 +111,7 @@ def apply_bitrix_cache(incident, info):
     incident.bitrix_closed_at = info.get('closed_date')
     incident.bitrix_changed_at = changed_date
     incident.bitrix_priority = str(info.get('priority', '') or '') or None
+    incident.bitrix_last_error = None
 
     # Premier fetch (previous_changed_at vide) : pas de mouvement, sinon tout serait « Movida ».
     if changed_date and previous_changed_at and changed_date > previous_changed_at:
@@ -108,6 +134,8 @@ def should_fetch_bitrix_from_api(incident, force=False):
     if force:
         return True
     if incident.bitrix_fetch_locked:
+        return False
+    if _bitrix_error_cache_fresh(incident) and not incident.bitrix_task_status:
         return False
     if not incident.bitrix_fetched_at or not incident.bitrix_task_status:
         return True
@@ -196,7 +224,10 @@ def fetch_and_cache_bitrix_info(incident, fetch_fn, force=False):
 
     info = fetch_fn(str(incident.ref_bitrix).strip())
     if 'error' in info:
-        return cached or info
+        if cached and 'error' not in cached:
+            return cached
+        _store_bitrix_error(incident, info.get('error'))
+        return {'error': incident.bitrix_last_error, 'from_cache': False}
 
     apply_bitrix_cache(incident, info)
     return incident_bitrix_info_from_cache(incident) or info

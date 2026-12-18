@@ -58,6 +58,14 @@
                     <div class="small text-warning bitrix-error" id="bitrixError-{{ suffix }}">
                         <i class="fas fa-exclamation-triangle"></i> {{ bitrix_info.error }}
                     </div>
+                    {% if not compact %}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-info mt-1 btn-refresh-bitrix"
+                            data-bitrix-incident-id="{{ incident.id }}"
+                            title="{{ _('Actualizar información de Bitrix') }}">
+                        <i class="fas fa-sync-alt"></i> {{ _('Actualizar') }}
+                    </button>
+                    {% endif %}
                     {% else %}
                     <span class="bitrix-emoji-inline text-white-50" id="bitrixEmoji-{{ suffix }}" title="{{ bitrix_info.error }}">⚠️</span>
                     {% endif %}
