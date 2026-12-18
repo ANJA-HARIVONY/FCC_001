@@ -158,7 +158,7 @@
                     <td class="salida-bl__col-n">{{ loop.index }}</td>
                     <td>{{ linea.material.nombre if linea.material else '—' }}</td>
                     <td>{{ linea.material.modelo if linea.material and linea.material.modelo else '—' }}</td>
-                    <td class="salida-bl__col-qty">{{ linea.cantidad }}</td>
+                    <td class="salida-bl__col-qty">{{ '%.2f'|format(linea.cantidad)|replace('.', ',') }}</td>
                 </tr>
                 {% endfor %}
                 {% for n in range(lineas|length + 1, 14) %}
@@ -173,7 +173,7 @@
             <tfoot>
                 <tr>
                     <td colspan="3" class="salida-bl__total-label">{{ _('Total') }}</td>
-                    <td class="salida-bl__col-qty">{{ total_cantidad or 0 }}</td>
+                    <td class="salida-bl__col-qty">{{ '%.2f'|format(total_cantidad or 0)|replace('.', ',') }}</td>
                 </tr>
             </tfoot>
         </table>
@@ -208,7 +208,7 @@
                     <td class="salida-bl__col-n">{{ loop.index }}</td>
                     <td>{{ linea.material.nombre if linea.material else '—' }}</td>
                     <td>{{ linea.material.modelo if linea.material and linea.material.modelo else '—' }}</td>
-                    <td class="salida-bl__col-qty">{{ linea.cantidad }}</td>
+                    <td class="salida-bl__col-qty">{{ '%.2f'|format(linea.cantidad)|replace('.', ',') }}</td>
                     <td>
                         <span class="badge {{ 'bg-success' if linea.accion == 'reutilizado' else 'bg-secondary' }}">
                             {{ TRASLADO_ACCION_LABELS.get(linea.accion, linea.accion) }}
