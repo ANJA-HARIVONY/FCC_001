@@ -285,6 +285,25 @@ body.app-layout-v2 .app-header-right .app-header__toggle {
     margin-right: auto;
 }
 
+body.app-layout-v2 .app-header__search {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 0 1 16rem;
+    min-width: 0;
+    margin-right: 0.25rem;
+}
+
+body.app-layout-v2 .app-header__search .form-control {
+    min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+    body.app-layout-v2 .app-header__search .form-control {
+        width: 7.5rem;
+    }
+}
+
 body.app-layout-v2 .app-header-right--info .app-header__toggle {
     margin-right: 0;
 }

@@ -34,6 +34,15 @@
                 </span>
             </button>
 
+            <form class="app-header__search" method="get" action="{{ url_for('recherche') }}" role="search">
+                <label class="visually-hidden" for="header-search">Buscar</label>
+                <input type="search" class="form-control form-control-sm" id="header-search" name="q"
+                       placeholder="Cliente o incidencia" minlength="2" required autocomplete="off">
+                <button type="submit" class="btn btn-light btn-sm app-header__icon-btn" aria-label="Buscar">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                </button>
+            </form>
+
             {% if mensaje_info_texto %}
             {% set info_seconds = 16 + (mensaje_info_texto|length // 7) %}
             <div class="app-header__info app-header__info--{{ mensaje_info_tipo }}" role="region" aria-label="{% if mensaje_info_tipo == 'informacion' %}{{ _('Mensaje de información') }}{% else %}{{ _('Mensaje de problema') }}{% endif %}">

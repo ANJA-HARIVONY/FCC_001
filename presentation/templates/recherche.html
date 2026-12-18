@@ -11,9 +11,24 @@
 </a>
 {% endblock %}
 
+{% block page_breadcrumb %}
+<nav aria-label="breadcrumb" class="app-breadcrumb page-title-breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Búsqueda</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <div class="container-fluid px-0">
-    {% if clients or incidents %}
+    {% if query|length < 2 %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning mb-0">Escriba al menos 2 caracteres.</div>
+        </div>
+    </div>
+    {% elif clients or incidents %}
     <!-- Résultats Clients -->
     {% if clients %}
     <div class="row mb-4">
@@ -22,7 +37,10 @@
                 <div class="card-header">
                     <h5 class="mb-0">
                         <i class="fas fa-users me-2"></i>
-                        Clientes encontrados ({{ clients|length }})
+                        Clientes encontrados ({{ clients|length }}{% if clients_limited %} — primeros {{ recherche_limit }}{% endif %})
+                        {% if clients_limited %}
+                        <a class="small ms-2" href="{{ url_for('clients', search=query) }}">Ver lista</a>
+                        {% endif %}
                     </h5>
                 </div>
                 <div class="card-body p-0">
@@ -76,7 +94,10 @@
                 <div class="card-header">
                     <h5 class="mb-0">
                         <i class="fas fa-exclamation-triangle me-2"></i>
-                        Incidencias encontradas ({{ incidents|length }})
+                        Incidencias encontradas ({{ incidents|length }}{% if incidents_limited %} — primeras {{ recherche_limit }}{% endif %})
+                        {% if incidents_limited %}
+                        <a class="small ms-2" href="{{ url_for('incidents', search=query) }}">Ver lista</a>
+                        {% endif %}
                     </h5>
                 </div>
                 <div class="card-body p-0">

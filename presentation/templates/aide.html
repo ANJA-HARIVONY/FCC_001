@@ -189,7 +189,7 @@
                 </section>
 
                 <!-- NAVEGACION -->
-                <section id="navegacion" class="aide-section" data-aide-keywords="navegacion menu sidebar lateral header hamburguesa dashboard incidencias clientes instalaciones materiales informes perfil ayuda administracion usuarios trazabilidad notificaciones tema ruta titulo logo volver mensaje info informacion del dia cabecera activo problema informacion rojo verde tipo">
+                <section id="navegacion" class="aide-section" data-aide-keywords="navegacion menu sidebar lateral header hamburguesa buscar buscador dashboard incidencias clientes instalaciones materiales informes perfil ayuda administracion usuarios trazabilidad notificaciones tema ruta titulo logo volver mensaje info informacion del dia cabecera activo problema informacion rojo verde tipo">
                     <div class="aide-section-card">
                         <div class="aide-section-head">
                             <span class="aide-section-icon"><i class="fas fa-compass"></i></span>
@@ -211,14 +211,14 @@
                                     <i class="fas fa-window-maximize"></i>
                                     <div>
                                         <strong>Cabecera (arriba)</strong>
-                                        <p>Botón menú (móvil / replegar), cambio de tema claro/oscuro, campana de notificaciones y menú de usuario. El logotipo vuelve al Dashboard. Si hay un mensaje activo, se desplaza en el centro: en rojo si es un problema y en verde si es información.</p>
+                                        <p>Botón menú (móvil / replegar), buscador de cliente o incidencia (al menos 2 caracteres), cambio de tema claro/oscuro, campana de notificaciones y menú de usuario. El logotipo vuelve al Dashboard. Si hay un mensaje activo, se desplaza en el centro: en rojo si es un problema y en verde si es información.</p>
                                     </div>
                                 </div>
                                 <div class="aide-feature">
                                     <i class="fas fa-route"></i>
                                     <div>
                                         <strong>Ruta sobre el título</strong>
-                                        <p>En fichas y formularios, el primer enlace es la sección del menú (Incidencias, Clientes, Materiales, Instalaciones o Usuarios). El botón <em>Volver</em> regresa a esa misma sección.</p>
+                                        <p>En las listas de Clientes e Incidencias, la ruta empieza en el Dashboard. En fichas y formularios, el primer enlace es la sección del menú (Incidencias, Clientes, Materiales, Instalaciones o Usuarios). En una ficha de incidencia, <em>Volver</em> regresa a la lista desde la que se abrió, con los filtros que estaban activos.</p>
                                     </div>
                                 </div>
                                 <div class="aide-feature">
@@ -566,7 +566,7 @@
                                     </h3>
                                     <div id="faq-12" class="accordion-collapse collapse" data-bs-parent="#aide-faq-accordion">
                                         <div class="accordion-body">
-                                            Pulse una tarjeta del Dashboard (Total de Registrados, Solucionadas, Pendientes o Bitrix): se abre <em>Incidencias</em> con el mismo período y estado{% if current_user.is_authenticated and current_user.is_superadmin() %}, y con la misma ciudad y agencia si las eligió{% endif %}. En el gráfico de operadores, pulse un nombre para ver sus incidencias. El número de un cliente recurrente abre las suyas; <em>Ver clientes</em> abre el listado.{% if current_user.is_authenticated and current_user.is_admin() %} <em>Ver lista</em> abre las instalaciones de hoy.{% endif %} Desde una ficha, use la ruta encima del título o el botón <em>Volver</em>. El logotipo vuelve al Dashboard.
+                                            Pulse una tarjeta del Dashboard (Total de Registrados, Solucionadas, Pendientes o Bitrix): se abre <em>Incidencias</em> con el mismo período y estado{% if current_user.is_authenticated and current_user.is_superadmin() %}, y con la misma ciudad y agencia si las eligió{% endif %}. En el gráfico de operadores, pulse un nombre para ver sus incidencias. El número de un cliente recurrente abre las suyas; <em>Ver clientes</em> abre el listado.{% if current_user.is_authenticated and current_user.is_admin() %} <em>Ver lista</em> abre las instalaciones de hoy.{% endif %} Desde una ficha de incidencia, <em>Volver</em> conserva la búsqueda y los filtros. La ruta encima del título abre la sección. El buscador de la cabecera abre clientes e incidencias. El logotipo vuelve al Dashboard.
                                         </div>
                                     </div>
                                 </div>

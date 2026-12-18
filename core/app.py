@@ -531,14 +531,14 @@ def superadmin_required(view_fn):
     return wrapped
 
 
-# CSP minimaliste compatible avec Bootstrap 5, FontAwesome et Chart.js
-# (CDN deja utilises). On garde 'unsafe-inline' pour les scripts/styles inline
-# presents dans les templates ; un PR ulterieur pourra basculer vers nonce.
+# Bootstrap et Font Awesome sont servis par l'application.
+# Chart.js reste sur jsDelivr (Dashboard et détail d'informe).
+# 'unsafe-inline' couvre les scripts et styles inline des templates.
 _CSP_DIRECTIVES = (
     "default-src 'self'; "
-    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
-    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
-    "font-src 'self' https://cdnjs.cloudflare.com data:; "
+    "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+    "style-src 'self' 'unsafe-inline'; "
+    "font-src 'self' data:; "
     "img-src 'self' data: blob:; "
     "connect-src 'self'; "
     "frame-src 'self' https://www.google.com https://maps.google.com; "
@@ -2759,17 +2759,54 @@ def dashboard():
         **_dashboard_scope_template_context(ciudad_filter, agencia_filter, ciudad_id),
     )
 
+RECHERCHE_LIMIT = 20
+
+
 @app.route('/recherche')
 def recherche():
-    query = request.args.get('q', '')
-    if query:
-        # Recherche dans les clients et incidents
-        clients = scoped_clients_query().filter(Client.nom.contains(query)).all()
-        incidents = apply_incident_visibility(
-            Incident.query.filter(Incident.intitule.contains(query))
-        ).all()
-        return render_template('recherche.html', clients=clients, incidents=incidents, query=query)
-    return redirect(url_for('dashboard'))
+    query = (request.args.get('q') or '').strip()
+    if not query:
+        return redirect(url_for('dashboard'))
+
+    clients = []
+    incidents = []
+    clients_limited = False
+    incidents_limited = False
+    if len(query) >= 2:
+        clients_query = scoped_clients_query().filter(
+            db.or_(
+                Client.nom.contains(query),
+                Client.telephone.contains(query),
+                Client.adresse.contains(query),
+                Client.ville.contains(query),
+            )
+        ).order_by(Client.nom)
+        clients_limited = clients_query.count() > RECHERCHE_LIMIT
+        clients = clients_query.limit(RECHERCHE_LIMIT).all()
+        _attach_client_incident_counts(clients)
+
+        incidents_query = apply_incident_visibility(Incident.query).filter(
+            db.or_(
+                Incident.intitule.contains(query),
+                Incident.observations.contains(query),
+                Incident.client.has(Client.nom.contains(query)),
+            )
+        ).options(
+            joinedload(Incident.client),
+            joinedload(Incident.operateur),
+        ).order_by(Incident.date_heure.desc())
+        incidents_limited = incidents_query.count() > RECHERCHE_LIMIT
+        incidents = incidents_query.limit(RECHERCHE_LIMIT).all()
+
+    return render_template(
+        'recherche.html',
+        clients=clients,
+        incidents=incidents,
+        query=query,
+        clients_limited=clients_limited,
+        incidents_limited=incidents_limited,
+        recherche_limit=RECHERCHE_LIMIT,
+    )
 
 @app.route('/aide')
 def aide():
@@ -3525,6 +3562,7 @@ def fiche_incident(id):
     can_modify_incident = user_can_modify_incident(incident)
     bitrix_info = fetch_bitrix_info_for_incident(incident)
     bitrix_task_extras = build_bitrix_task_extras(incident) if bitrix_info else None
+    return_url = _resolve_next_url(url_for('incidents'))
     return render_template(
         'fiche_incident.html',
         incident=incident,
@@ -3533,6 +3571,7 @@ def fiche_incident(id):
         comentarios=comentarios,
         can_modify_incident=can_modify_incident,
         abrir_comentario=abrir_comentario,
+        return_url=return_url,
     )
 
 
@@ -3599,7 +3638,7 @@ def modifier_incident(id):
     incident = Incident.query.get_or_404(id)
     if not user_can_modify_incident(incident):
         abort(403)
-    next_url = request.args.get('next', url_for('incidents'))
+    next_url = _resolve_next_url(url_for('incidents'))
     
     if request.method == 'POST':
         from core.services.bitrix_cache_service import clear_bitrix_cache
