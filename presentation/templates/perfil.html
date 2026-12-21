@@ -6,7 +6,7 @@
 
 {% block page_icon %}<i class="fas fa-user-circle" aria-hidden="true"></i>{% endblock %}
 {% block page_title %}{{ _('Mi perfil') }}{% endblock %}
-{% block page_subtitle %}{{ _('Avatar y contraseña de la cuenta') }}{% endblock %}
+{% block page_subtitle %}{{ _('Avatar, firma y contraseña de la cuenta') }}{% endblock %}
 
 {% block content %}
 <div class="container-fluid px-0">
@@ -65,6 +65,45 @@
         <div class="col-lg-6">
             <div class="card shadow-sm border-0 content-card mb-4">
                 <div class="card-header">
+                    <h5 class="mb-0"><i class="ui-icon fas fa-signature me-2" aria-hidden="true"></i>{{ _('Firma') }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if current_user.firma_src %}
+                    <div class="perfil-firma-preview mb-3">
+                        <img id="perfilFirmaPreview"
+                             src="{{ current_user.firma_src }}"
+                             alt="{{ _('Firma') }}"
+                             class="perfil-firma-img"
+                             onerror="this.remove();">
+                    </div>
+                    {% else %}
+                    <div class="perfil-firma-preview mb-3">
+                        <img id="perfilFirmaPreview"
+                             src=""
+                             alt=""
+                             class="perfil-firma-img d-none">
+                    </div>
+                    <p class="text-muted small mb-3">{{ _('Aún no hay firma. Suba un PNG con fondo transparente.') }}</p>
+                    {% endif %}
+                    <form method="POST" action="{{ url_for('upload_firma_usuario', user_id=current_user.id) }}" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input id="perfilFirmaInput" type="file" name="firma" class="form-control mb-2" accept=".png,image/png">
+                        <p class="text-muted small mb-2">{{ _('PNG con fondo transparente, máx. 2 MB.') }}</p>
+                        <button type="submit" class="btn btn-primary btn-sm">{{ _('Actualizar firma') }}</button>
+                    </form>
+                    {% if current_user.firma_url %}
+                    <form method="POST" action="{{ url_for('eliminar_firma_usuario', user_id=current_user.id) }}" class="mt-2"
+                          onsubmit='return confirm({{ _("¿Eliminar la firma?")|tojson }});'>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">{{ _('Eliminar firma') }}</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 content-card mb-4">
+                <div class="card-header">
                     <h5 class="mb-0"><i class="ui-icon fas fa-key me-2" aria-hidden="true"></i>{{ _('Cambiar contraseña') }}</h5>
                 </div>
                 <div class="card-body">
@@ -85,6 +124,20 @@
         </div>
     </div>
 </div>
+{% endblock %}
+{% block scripts %}
+<script>
+const perfilFirmaInput = document.getElementById('perfilFirmaInput');
+const perfilFirmaPreview = document.getElementById('perfilFirmaPreview');
+if (perfilFirmaInput && perfilFirmaPreview) {
+    perfilFirmaInput.addEventListener('change', function() {
+        const file = this.files && this.files[0];
+        if (!file) return;
+        perfilFirmaPreview.src = URL.createObjectURL(file);
+        perfilFirmaPreview.classList.remove('d-none');
+    });
+}
+</script>
 {% endblock %}
 
 {% block modals %}

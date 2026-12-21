@@ -456,6 +456,7 @@ class Operateur(UserMixin, db.Model):
     role = db.Column(db.String(20), nullable=False, default='usuario')
     categoria = db.Column(db.String(20), nullable=False, default=CATEGORIA_OPERATEUR_DEFAULT, index=True)
     avatar_url = db.Column(db.String(500), nullable=True)
+    firma_url = db.Column(db.String(255), nullable=True)
     actif = db.Column(db.Boolean, nullable=False, default=True)
     cree_le = db.Column(db.DateTime, nullable=False, default=datetime.now)
     modifie_le = db.Column(db.DateTime, nullable=True)
@@ -475,6 +476,15 @@ class Operateur(UserMixin, db.Model):
     def is_admin(self):
         """Admin et SuperAdmin : materiales, instalaciones, fichas."""
         return (self.role or '') in (ROLE_ADMIN, ROLE_SUPERADMIN)
+
+    @property
+    def firma_src(self):
+        """URL de la firma PNG, con marca de tiempo para evitar caché."""
+        if not self.firma_url:
+            return None
+        if self.modifie_le:
+            return f'{self.firma_url}?v={self.modifie_le.strftime("%Y%m%d%H%M%S")}'
+        return self.firma_url
 
     @property
     def is_active(self):
@@ -1250,6 +1260,27 @@ def ensure_operateur_categoria_column():
     except Exception:
         db.session.rollback()
         app.logger.exception('No se pudo verificar/crear la columna operateur.categoria')
+
+
+def ensure_operateur_firma_column():
+    """Añade operateur.firma_url si falta la columna."""
+    if getattr(ensure_operateur_firma_column, '_done', False):
+        return
+    try:
+        inspector = inspect(db.engine)
+        if not inspector.has_table('operateur'):
+            ensure_operateur_firma_column._done = True
+            return
+        columns = {col['name'] for col in inspector.get_columns('operateur')}
+        if 'firma_url' not in columns:
+            with db.engine.begin() as conn:
+                conn.execute(text(
+                    'ALTER TABLE operateur ADD COLUMN firma_url VARCHAR(255) NULL'
+                ))
+        ensure_operateur_firma_column._done = True
+    except Exception:
+        db.session.rollback()
+        app.logger.exception('No se pudo verificar/crear la columna operateur.firma_url')
 
 
 def ensure_materiales_tables():
@@ -2097,6 +2128,7 @@ def acceso_denegado(_e):
 def require_authentication():
     ensure_client_categoria_column()
     ensure_operateur_categoria_column()
+    ensure_operateur_firma_column()
     ensure_materiales_tables()
     ensure_material_detail_columns()
     ensure_material_fotos_storage()
@@ -2503,6 +2535,114 @@ def upload_avatar_usuario(user_id):
     if current_user.is_superadmin():
         return redirect(url_for('editar_usuario', user_id=user_id))
     return redirect(url_for('dashboard'))
+
+
+MAX_FIRMA_BYTES = 2 * 1024 * 1024
+_PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
+_FIRMA_FILENAME_RE = re.compile(r'^firma_(\d+)\.png$')
+
+
+def _firma_upload_dir():
+    upload_dir = os.path.join(os.path.dirname(app.static_folder), 'uploads', 'firmas')
+    os.makedirs(upload_dir, exist_ok=True)
+    return upload_dir
+
+
+def _firma_filename(user_id):
+    return f'firma_{int(user_id)}.png'
+
+
+def _firma_file_path(user_id):
+    return os.path.join(_firma_upload_dir(), _firma_filename(user_id))
+
+
+def _firma_redirect(user_id):
+    if current_user.is_superadmin():
+        return redirect(url_for('editar_usuario', user_id=user_id))
+    return redirect(url_for('perfil'))
+
+
+def _user_can_manage_firma(user_id):
+    return current_user.is_superadmin() or current_user.id == user_id
+
+
+def _user_can_view_firma(user_id):
+    return current_user.is_admin() or current_user.id == user_id
+
+
+def _is_png_bytes(data):
+    return bool(data) and data.startswith(_PNG_MAGIC)
+
+
+@app.route('/uploads/firmas/<path:filename>')
+@login_required
+def serve_firma_usuario(filename):
+    match = _FIRMA_FILENAME_RE.match(filename or '')
+    if not match:
+        abort(404)
+    user_id = int(match.group(1))
+    if not _user_can_view_firma(user_id):
+        abort(403)
+    path = os.path.join(_firma_upload_dir(), filename)
+    if not os.path.isfile(path):
+        abort(404)
+    return send_file(path, mimetype='image/png')
+
+
+@app.route('/usuarios/<int:user_id>/firma', methods=['POST'])
+@login_required
+def upload_firma_usuario(user_id):
+    if not _user_can_manage_firma(user_id):
+        abort(403)
+    u = db.session.get(Operateur, user_id)
+    if u is None:
+        abort(404)
+    f = request.files.get('firma')
+    if not f or not f.filename:
+        flash(gettext('Seleccione un archivo PNG.'), 'error')
+        return _firma_redirect(user_id)
+    ext = f.filename.rsplit('.', 1)[-1].lower() if '.' in f.filename else ''
+    if ext != 'png':
+        flash(gettext('Formato no válido. Use un PNG con fondo transparente.'), 'error')
+        return _firma_redirect(user_id)
+    data = f.read()
+    if len(data) > MAX_FIRMA_BYTES:
+        flash(gettext('Archivo demasiado grande (máx. 2 MB).'), 'error')
+        return _firma_redirect(user_id)
+    if not _is_png_bytes(data):
+        flash(gettext('Formato no válido. Use un PNG con fondo transparente.'), 'error')
+        return _firma_redirect(user_id)
+    path = _firma_file_path(user_id)
+    with open(path, 'wb') as out:
+        out.write(data)
+    u.firma_url = f'/uploads/firmas/{_firma_filename(user_id)}'
+    u.modifie_le = datetime.now()
+    db.session.commit()
+    write_audit('UPDATE_USER_FIRMA', id_operateur=current_user.id, detail=f'id={u.id}')
+    flash(gettext('Firma actualizada.'), 'success')
+    return _firma_redirect(user_id)
+
+
+@app.route('/usuarios/<int:user_id>/firma/eliminar', methods=['POST'])
+@login_required
+def eliminar_firma_usuario(user_id):
+    if not _user_can_manage_firma(user_id):
+        abort(403)
+    u = db.session.get(Operateur, user_id)
+    if u is None:
+        abort(404)
+    path = _firma_file_path(user_id)
+    if os.path.isfile(path):
+        try:
+            os.remove(path)
+        except OSError:
+            app.logger.exception('No se pudo eliminar el archivo de firma')
+    u.firma_url = None
+    u.modifie_le = datetime.now()
+    db.session.commit()
+    write_audit('DELETE_USER_FIRMA', id_operateur=current_user.id, detail=f'id={u.id}')
+    flash(gettext('Firma eliminada.'), 'success')
+    return _firma_redirect(user_id)
 
 
 @app.route('/audit-log')
@@ -4395,6 +4535,7 @@ if __name__ == '__main__':
             ensure_instalacion_foto_table()
             ensure_instalacion_foto_id_client()
             ensure_instalaciones_sitio_schema()
+            ensure_operateur_firma_column()
             ensure_ciudad_agencia_seed()
             ensure_default_admin_operateur()
             if os.environ.get('INIT_SAMPLE_DATA', 'false').lower() == 'true':

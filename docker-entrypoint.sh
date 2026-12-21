@@ -140,6 +140,7 @@ from core.app import (
     ensure_instalacion_foto_table,
     ensure_instalacion_foto_id_client,
     ensure_incident_modificacion_columns,
+    ensure_operateur_firma_column,
     ensure_ciudad_agencia_seed,
     ensure_default_admin_operateur,
     Client,
@@ -157,6 +158,7 @@ with app.app_context():
         ensure_instalacion_foto_table()
         ensure_instalacion_foto_id_client()
         ensure_incident_modificacion_columns()
+        ensure_operateur_firma_column()
         print('Tables créées avec succès')
 
         # Référentiel ville/agence + un seul opérateur admin (pas de clients/incidents)
@@ -195,6 +197,7 @@ setup_directories() {
     mkdir -p /app/monitoring/logs
     mkdir -p /app/monitoring/backups
     mkdir -p /app/presentation/uploads/materiales
+    mkdir -p /app/presentation/uploads/firmas
     
     log_success "Répertoires configurés!"
 }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-12 15:02+0100\n"
+"POT-Creation-Date: 2026-12-21 15:05+0100\n"
 "PO-Revision-Date: 2025-05-25 21:36+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: en\n"
@@ -22,175 +22,191 @@ msgstr ""
 msgid "La sesión de seguridad ha expirado. Vuelva a iniciar sesión."
 msgstr ""
 
-#: core/app.py:1686
+#: core/app.py:1722
 msgid "cliente desconocido"
 msgstr ""
 
-#: core/app.py:2137
+#: core/app.py:2174
 msgid ""
 "Su sesión ha expirado (duración máxima alcanzada). Vuelva a iniciar "
 "sesión."
 msgstr ""
 
-#: core/app.py:2145
+#: core/app.py:2182
 msgid "Ha sido desconectado tras 30 minutos de inactividad."
 msgstr ""
 
-#: core/app.py:2188
+#: core/app.py:2225
 msgid "Introduzca correo o teléfono y contraseña."
 msgstr ""
 
-#: core/app.py:2192
+#: core/app.py:2229
 msgid "Credenciales incorrectas o cuenta desactivada."
 msgstr ""
 
-#: core/app.py:2194
+#: core/app.py:2231
 msgid "Cuenta desactivada."
 msgstr ""
 
-#: core/app.py:2196
+#: core/app.py:2233
 msgid "Su cuenta no tiene contraseña asignada; contacte al administrador."
 msgstr ""
 
-#: core/app.py:2209
+#: core/app.py:2246
 msgid "Credenciales incorrectas."
 msgstr ""
 
-#: core/app.py:2239
+#: core/app.py:2276
 msgid "Las contraseñas no coinciden."
 msgstr ""
 
-#: core/app.py:2241
+#: core/app.py:2278
 msgid "La contraseña debe tener al menos 6 caracteres."
 msgstr ""
 
-#: core/app.py:2246
+#: core/app.py:2283
 msgid "Contraseña actualizada."
 msgstr ""
 
-#: core/app.py:2369 core/app.py:2417
+#: core/app.py:2406 core/app.py:2454
 msgid "Nombre, teléfono, ciudad y agencia son obligatorios."
 msgstr ""
 
-#: core/app.py:2371
+#: core/app.py:2408
 msgid "La contraseña es obligatoria para un nuevo usuario."
 msgstr ""
 
-#: core/app.py:2375 core/app.py:2421
+#: core/app.py:2412 core/app.py:2458
 msgid "La agencia no pertenece a la ciudad seleccionada."
 msgstr ""
 
-#: core/app.py:2377 core/app.py:2425
+#: core/app.py:2414 core/app.py:2462
 msgid "Ya existe un usuario con este correo."
 msgstr ""
 
-#: core/app.py:2379 core/app.py:2429
+#: core/app.py:2416 core/app.py:2466
 msgid "Ya existe un usuario con este teléfono."
 msgstr ""
 
-#: core/app.py:2396
+#: core/app.py:2433
 msgid "Usuario creado."
 msgstr ""
 
-#: core/app.py:2445
+#: core/app.py:2482
 msgid "Usuario actualizado."
 msgstr ""
 
-#: core/app.py:2456
+#: core/app.py:2493
 msgid "No puede desactivar su propia cuenta."
 msgstr ""
 
-#: core/app.py:2462
+#: core/app.py:2499
 msgid "Estado del usuario actualizado."
 msgstr ""
 
-#: core/app.py:2478
+#: core/app.py:2515
 msgid "Seleccione un archivo."
 msgstr ""
 
-#: core/app.py:2481
+#: core/app.py:2518
 msgid "Formato no válido (JPG, PNG, WEBP)."
 msgstr ""
 
-#: core/app.py:2485
+#: core/app.py:2522 core/app.py:2610
 msgid "Archivo demasiado grande (máx. 2 MB)."
 msgstr ""
 
-#: core/app.py:2497
+#: core/app.py:2534
 msgid "Avatar actualizado."
 msgstr ""
 
-#: core/app.py:2524
+#: core/app.py:2602
+msgid "Seleccione un archivo PNG."
+msgstr "Select a PNG file."
+
+#: core/app.py:2606 core/app.py:2613
+msgid "Formato no válido. Use un PNG con fondo transparente."
+msgstr "Invalid format. Use a PNG with a transparent background."
+
+#: core/app.py:2622
+msgid "Firma actualizada."
+msgstr "Signature updated."
+
+#: core/app.py:2644
+msgid "Firma eliminada."
+msgstr "Signature deleted."
+
+#: core/app.py:2669
 msgid "Formato inválido para fecha inicio."
 msgstr ""
 
-#: core/app.py:2530
+#: core/app.py:2675
 msgid "Formato inválido para fecha fin."
 msgstr ""
 
-#: core/app.py:2903 core/app.py:2963
+#: core/app.py:3118 core/app.py:3178
 msgid "La ciudad es obligatoria."
 msgstr ""
 
-#: core/app.py:2932
+#: core/app.py:3147
 msgid "Cliente creado con éxito!"
 msgstr ""
 
-#: core/app.py:2989
+#: core/app.py:3204
 msgid "Cliente modificado con éxito!"
 msgstr ""
 
-#: core/app.py:3010
+#: core/app.py:3225
 msgid "Cliente eliminado con éxito!"
 msgstr ""
 
-#: core/app.py:3098
+#: core/app.py:3320
 msgid ""
 "Generación de PDF temporalmente desactivada. Utilice la impresión del "
 "navegador (Ctrl+P)."
 msgstr ""
 
-#: core/app.py:3308
+#: core/app.py:3530
 msgid "Operador creado con éxito!"
 msgstr ""
 
-#: core/app.py:3320
+#: core/app.py:3542
 msgid "Operador modificado con éxito!"
 msgstr ""
 
-#: core/app.py:3330
+#: core/app.py:3552
 msgid "Operador eliminado con éxito!"
 msgstr ""
 
-#: core/app.py:3420 core/app.py:3571
+#: core/app.py:3642 core/app.py:3813
 msgid "Solo puede registrar una incidencia de un cliente de su ciudad."
 msgstr "You can only register an incident for a client in your city."
 
-#: core/app.py:3450
+#: core/app.py:3672
 msgid "Incidencia creada con éxito!"
 msgstr ""
 
-#: core/app.py:3504
+#: core/app.py:3746
 msgid "El comentario no puede estar vacío."
 msgstr ""
 
-#: core/app.py:3507
+#: core/app.py:3749
 msgid "El comentario no puede superar 1000 caracteres."
 msgstr ""
 
-#: core/app.py:3518
+#: core/app.py:3760
 msgid "Comentario publicado."
 msgstr ""
 
-#: core/app.py:3602
+#: core/app.py:3844
 msgid "Incidencia modificada con éxito!"
 msgstr ""
 
-#: core/app.py:3621
+#: core/app.py:3864
 msgid "Incidencia eliminada con éxito!"
 msgstr ""
 
-#: core/app.py:3808
+#: core/app.py:4066
 msgid "Utilisateur"
 msgstr ""
 
@@ -248,20 +264,20 @@ msgstr "Installation photos saved."
 msgid "Foto eliminada."
 msgstr "Photo deleted."
 
-#: core/routes/materiales_routes.py:211
+#: core/routes/materiales_routes.py:219
 msgid "El material de una instalación se registra desde «Nueva instalación»."
 msgstr "Installation material is recorded from “New installation”."
 
-#: core/routes/materiales_routes.py:242
+#: core/routes/materiales_routes.py:250
 #, python-format
 msgid "Añadir material a la instalación #%(id)s"
 msgstr "Add material to installation #%(id)s"
 
-#: core/routes/materiales_routes.py:244
+#: core/routes/materiales_routes.py:252
 msgid "Nueva salida de material"
 msgstr "New material checkout"
 
-#: core/routes/materiales_routes.py:370
+#: core/routes/materiales_routes.py:378
 msgid "Salida eliminada."
 msgstr "Checkout deleted."
 
@@ -283,7 +299,7 @@ msgstr "The message could not be saved."
 
 #: presentation/templates/_bitrix_status.html:16
 #: presentation/templates/_bitrix_status.html:40
-#: presentation/templates/_bitrix_status.html:84
+#: presentation/templates/_bitrix_status.html:92
 #: presentation/templates/fiche_client.html:166
 #: presentation/templates/fiche_client.html:340
 #: presentation/templates/fiche_client.html:369
@@ -293,97 +309,98 @@ msgid "Bitrix"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:22
-#: presentation/templates/_bitrix_status.html:90
+#: presentation/templates/_bitrix_status.html:98
 msgid "Abrir en nuevo tab"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:39
-#: presentation/templates/_bitrix_status.html:83
+#: presentation/templates/_bitrix_status.html:91
 #: presentation/templates/dashboard.html:236
 #: presentation/templates/fiche_client.html:324
 #: presentation/templates/fiche_client.html:602
 #: presentation/templates/fiche_client_pdf.html:246
-#: presentation/templates/fiche_incident.html:84
-#: presentation/templates/fiche_incident.html:92
-#: presentation/templates/fiche_incident.html:98
-#: presentation/templates/instalaciones/detalle.html:82
+#: presentation/templates/fiche_incident.html:86
+#: presentation/templates/fiche_incident.html:94
+#: presentation/templates/fiche_incident.html:100
 #: presentation/templates/instalaciones/form.html:37
 #: presentation/templates/instalaciones/hub.html:66
 #: presentation/templates/instalaciones/hub.html:70
 #: presentation/templates/instalaciones/hub.html:174
+#: presentation/templates/materiales/salida_detalle.html:68
 msgid "Estado"
 msgstr "Status"
 
 #: presentation/templates/_bitrix_status.html:41
-#: presentation/templates/_bitrix_status.html:73
-#: presentation/templates/_bitrix_status.html:101
+#: presentation/templates/_bitrix_status.html:81
+#: presentation/templates/_bitrix_status.html:109
 msgid "Estado de la tarea"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:42
-#: presentation/templates/_bitrix_status.html:108
+#: presentation/templates/_bitrix_status.html:116
 msgid "Responsable"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:43
-#: presentation/templates/_bitrix_status.html:126
+#: presentation/templates/_bitrix_status.html:134
 msgid "Creada el"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:44
-#: presentation/templates/_bitrix_status.html:142
+#: presentation/templates/_bitrix_status.html:150
 msgid "Vencimiento"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:45
-#: presentation/templates/_bitrix_status.html:116
+#: presentation/templates/_bitrix_status.html:124
 msgid "Prioridad"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:46
-#: presentation/templates/_bitrix_status.html:157
+#: presentation/templates/_bitrix_status.html:165
 msgid "Cerrada el"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:47
-#: presentation/templates/_bitrix_status.html:166
-#: presentation/templates/instalaciones/detalle.html:240
+#: presentation/templates/_bitrix_status.html:174
 msgid "Última modificación"
 msgstr "Last modified"
 
 #: presentation/templates/_bitrix_status.html:48
-#: presentation/templates/_bitrix_status.html:170
+#: presentation/templates/_bitrix_status.html:178
 msgid "Movida"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:49
-#: presentation/templates/_bitrix_status.html:170
+#: presentation/templates/_bitrix_status.html:178
 msgid "Movida el"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:50
-#: presentation/templates/_bitrix_status.html:146
+#: presentation/templates/_bitrix_status.html:154
 #, python-format
 msgid "Retrasada desde %(tiempo)s"
 msgstr ""
 
 #: presentation/templates/_bitrix_status.html:51
-#: presentation/templates/_bitrix_status.html:148
+#: presentation/templates/_bitrix_status.html:156
 #, python-format
 msgid "Quedan %(tiempo)s"
 msgstr ""
 
-#: presentation/templates/_bitrix_status.html:184
-#: presentation/templates/_bitrix_status.html:199
+#: presentation/templates/_bitrix_status.html:65
+#: presentation/templates/_bitrix_status.html:192
+#: presentation/templates/_bitrix_status.html:207
 msgid "Actualizar información de Bitrix"
 msgstr ""
 
-#: presentation/templates/_bitrix_status.html:185
-#: presentation/templates/_bitrix_status.html:200
+#: presentation/templates/_bitrix_status.html:66
+#: presentation/templates/_bitrix_status.html:193
+#: presentation/templates/_bitrix_status.html:208
 msgid "Actualizar"
 msgstr ""
 
-#: presentation/templates/_bitrix_status.html:207
+#: presentation/templates/_bitrix_status.html:215
 msgid ""
 "Estado Bitrix no consultable desde este servidor (sin acceso a Bitrix24)."
 " Abra el enlace de la tarea."
@@ -395,36 +412,36 @@ msgid "Por página"
 msgstr "Per page"
 
 #: presentation/templates/_mobile_list_card_client.html:39
-#: presentation/templates/clients.html:211
+#: presentation/templates/clients.html:220
 msgid "Ver la ficha"
 msgstr ""
 
 #: presentation/templates/_mobile_list_card_client.html:44
-#: presentation/templates/clients.html:215
+#: presentation/templates/clients.html:224
 msgid "Editar"
 msgstr ""
 
 #: presentation/templates/_mobile_list_card_client.html:57
 #: presentation/templates/_mobile_list_card_instalacion.html:34
-#: presentation/templates/clients.html:227
+#: presentation/templates/clients.html:236
 #: presentation/templates/fiche_incident.html:22
-#: presentation/templates/instalaciones/detalle.html:15
-#: presentation/templates/instalaciones/detalle.html:16
 #: presentation/templates/instalaciones/hub.html:244
+#: presentation/templates/materiales/salida_detalle.html:295
+#: presentation/templates/materiales/salida_detalle.html:296
 msgid "Copiar información"
 msgstr ""
 
 #: presentation/templates/_mobile_list_card_client.html:66
 #: presentation/templates/_mobile_list_card_instalacion.html:44
 #: presentation/templates/_mobile_list_card_salida.html:44
-#: presentation/templates/clients.html:234
+#: presentation/templates/clients.html:243
 #: presentation/templates/fiche_client.html:518
 #: presentation/templates/fiche_client.html:698
-#: presentation/templates/fiche_incident.html:234
+#: presentation/templates/fiche_incident.html:237
 #: presentation/templates/instalaciones/_eliminar_modal.html:18
 #: presentation/templates/instalaciones/_traslado_linea.html:20
-#: presentation/templates/instalaciones/detalle.html:46
 #: presentation/templates/instalaciones/hub.html:252
+#: presentation/templates/materiales/salida_detalle.html:326
 #: presentation/templates/materiales/salidas.html:318
 #: presentation/templates/materiales/salidas.html:489
 msgid "Eliminar"
@@ -440,8 +457,8 @@ msgstr "Actions"
 #: presentation/templates/_mobile_list_card_instalacion.html:22
 #: presentation/templates/dashboard.html:297
 #: presentation/templates/fiche_client.html:616
-#: presentation/templates/instalaciones/detalle.html:182
 #: presentation/templates/instalaciones/hub.html:234
+#: presentation/templates/materiales/salida_detalle.html:183
 msgid "Ver"
 msgstr "View"
 
@@ -449,8 +466,8 @@ msgstr "View"
 #: presentation/templates/dashboard.html:301
 #: presentation/templates/fiche_client.html:13
 #: presentation/templates/fiche_incident.html:31
-#: presentation/templates/instalaciones/detalle.html:22
 #: presentation/templates/instalaciones/hub.html:238
+#: presentation/templates/materiales/salida_detalle.html:302
 msgid "Modificar"
 msgstr "Edit"
 
@@ -480,26 +497,26 @@ msgstr "View list"
 
 #: presentation/templates/dashboard.html:231
 #: presentation/templates/fiche_client.html:598
-#: presentation/templates/instalaciones/detalle.html:86
 #: presentation/templates/instalaciones/form.html:43
 #: presentation/templates/instalaciones/hub.html:169
 #: presentation/templates/instalaciones/traslado.html:72
+#: presentation/templates/materiales/salida_detalle.html:75
 msgid "Fecha"
 msgstr "Date"
 
 #: presentation/templates/dashboard.html:232
 #: presentation/templates/fiche_client.html:599
-#: presentation/templates/instalaciones/detalle.html:78
 #: presentation/templates/instalaciones/form.html:36
 #: presentation/templates/instalaciones/hub.html:81
 #: presentation/templates/instalaciones/hub.html:85
 #: presentation/templates/instalaciones/hub.html:170
+#: presentation/templates/materiales/salida_detalle.html:56
 msgid "Tipo"
 msgstr "Type"
 
 #: presentation/templates/dashboard.html:233
 #: presentation/templates/fiche_client.html:601
-#: presentation/templates/incidents.html:248
+#: presentation/templates/incidents.html:257
 #: presentation/templates/instalaciones/form.html:47
 #: presentation/templates/instalaciones/form.html:59
 #: presentation/templates/instalaciones/hub.html:51
@@ -531,9 +548,40 @@ msgid "Ver clientes"
 msgstr "View clients"
 
 #: presentation/templates/dashboard.html:377
-#: presentation/templates/dashboard.html:531
+#: presentation/templates/dashboard.html:535
 msgid "Ver incidencias"
 msgstr "View incidents"
+
+#: presentation/templates/editar_usuario.html:126
+#: presentation/templates/editar_usuario.html:132
+#: presentation/templates/perfil.html:68 presentation/templates/perfil.html:75
+msgid "Firma"
+msgstr "Signature"
+
+#: presentation/templates/editar_usuario.html:140
+#: presentation/templates/perfil.html:86
+msgid "Aún no hay firma. Suba un PNG con fondo transparente."
+msgstr "No signature yet. Upload a PNG with a transparent background."
+
+#: presentation/templates/editar_usuario.html:145
+#: presentation/templates/perfil.html:91
+msgid "PNG con fondo transparente, máx. 2 MB."
+msgstr "PNG with a transparent background, 2 MB max."
+
+#: presentation/templates/editar_usuario.html:146
+#: presentation/templates/perfil.html:92
+msgid "Actualizar firma"
+msgstr "Update signature"
+
+#: presentation/templates/editar_usuario.html:150
+#: presentation/templates/perfil.html:96
+msgid "¿Eliminar la firma?"
+msgstr "Delete the signature?"
+
+#: presentation/templates/editar_usuario.html:152
+#: presentation/templates/perfil.html:98
+msgid "Eliminar firma"
+msgstr "Delete signature"
 
 #: presentation/templates/fiche_client.html:6
 #: presentation/templates/fiche_client_pdf.html:166
@@ -565,44 +613,44 @@ msgstr ""
 
 #: presentation/templates/fiche_client.html:47
 #: presentation/templates/fiche_client_pdf.html:179
-#: presentation/templates/fiche_incident.html:271
+#: presentation/templates/fiche_incident.html:274
 msgid "Teléfono"
 msgstr ""
 
 #: presentation/templates/fiche_client.html:52
 #: presentation/templates/fiche_client.html:600
 #: presentation/templates/fiche_client_pdf.html:183
-#: presentation/templates/fiche_incident.html:278
+#: presentation/templates/fiche_incident.html:281
 #: presentation/templates/instalaciones/traslado.html:35
 msgid "Dirección"
 msgstr "Address"
 
 #: presentation/templates/fiche_client.html:57
 #: presentation/templates/fiche_client_pdf.html:187
-#: presentation/templates/fiche_incident.html:285
+#: presentation/templates/fiche_incident.html:288
 #: presentation/templates/instalaciones/traslado.html:50
 msgid "Barrio"
 msgstr "Neighborhood"
 
 #: presentation/templates/fiche_client.html:76
 #: presentation/templates/fiche_client_pdf.html:199
-#: presentation/templates/fiche_incident.html:294
+#: presentation/templates/fiche_incident.html:297
 msgid "IP Router"
 msgstr ""
 
 #: presentation/templates/fiche_client.html:81
 #: presentation/templates/fiche_client_pdf.html:203
-#: presentation/templates/fiche_incident.html:305
+#: presentation/templates/fiche_incident.html:308
 msgid "IP Antena"
 msgstr ""
 
 #: presentation/templates/fiche_client.html:97
-#: presentation/templates/fiche_incident.html:109
+#: presentation/templates/fiche_incident.html:111
 msgid "Creado por"
 msgstr ""
 
 #: presentation/templates/fiche_client.html:108
-#: presentation/templates/fiche_incident.html:118
+#: presentation/templates/fiche_incident.html:120
 msgid "Modificado por"
 msgstr ""
 
@@ -612,7 +660,7 @@ msgstr ""
 
 #: presentation/templates/fiche_client.html:142
 #: presentation/templates/fiche_client_pdf.html:220
-#: presentation/templates/instalaciones/detalle.html:173
+#: presentation/templates/materiales/salida_detalle.html:175
 msgid "Total"
 msgstr ""
 
@@ -656,16 +704,16 @@ msgstr ""
 
 #: presentation/templates/fiche_client.html:326
 #: presentation/templates/fiche_client_pdf.html:248
-#: presentation/templates/fiche_incident.html:128
-#: presentation/templates/instalaciones/detalle.html:229
+#: presentation/templates/fiche_incident.html:130
 #: presentation/templates/instalaciones/form.html:94
 #: presentation/templates/instalaciones/traslado.html:92
+#: presentation/templates/materiales/salida_detalle.html:230
 msgid "Observaciones"
 msgstr "Notes"
 
 #: presentation/templates/fiche_client.html:351
 #: presentation/templates/fiche_client_pdf.html:270
-#: presentation/templates/fiche_incident.html:133
+#: presentation/templates/fiche_incident.html:135
 msgid "Ninguna observación"
 msgstr ""
 
@@ -675,11 +723,11 @@ msgid "No hay incidencias registradas para este cliente."
 msgstr ""
 
 #: presentation/templates/fiche_client.html:421
-#: presentation/templates/instalaciones/detalle.html:2
-#: presentation/templates/instalaciones/detalle.html:5
-#: presentation/templates/instalaciones/detalle.html:65
 #: presentation/templates/instalaciones/traslado.html:67
-#: presentation/templates/materiales/salida_detalle.html:68
+#: presentation/templates/materiales/salida_detalle.html:12
+#: presentation/templates/materiales/salida_detalle.html:45
+#: presentation/templates/materiales/salida_detalle.html:280
+#: presentation/templates/materiales/salida_detalle.html:283
 #: presentation/templates/materiales/salida_form.html:57
 msgid "Instalación"
 msgstr "Instalación"
@@ -697,7 +745,7 @@ msgstr "Installation map"
 
 #: presentation/templates/fiche_client.html:446
 #: presentation/templates/fiche_client.html:570
-#: presentation/templates/instalaciones/detalle.html:112
+#: presentation/templates/materiales/salida_detalle.html:127
 msgid "Ver en Google Maps"
 msgstr "View on Google Maps"
 
@@ -781,10 +829,10 @@ msgid "fotos"
 msgstr "photos"
 
 #: presentation/templates/fiche_client.html:585
-#: presentation/templates/instalaciones/detalle.html:54
 #: presentation/templates/instalaciones/form.html:16
 #: presentation/templates/instalaciones/hub.html:3
 #: presentation/templates/instalaciones/hub.html:6
+#: presentation/templates/materiales/salida_detalle.html:352
 #: presentation/templates/materiales/salida_form.html:19
 msgid "Instalaciones"
 msgstr "Installations"
@@ -801,7 +849,8 @@ msgstr "Delete photo"
 #: presentation/templates/instalaciones/_eliminar_modal.html:7
 #: presentation/templates/materiales/salidas.html:479
 #: presentation/templates/partials/_mensaje_info_modal.html:12
-#: presentation/templates/perfil.html:96 presentation/templates/perfil.html:105
+#: presentation/templates/perfil.html:149
+#: presentation/templates/perfil.html:158
 msgid "Cerrar"
 msgstr ""
 
@@ -837,9 +886,9 @@ msgid "Incidencia"
 msgstr ""
 
 #: presentation/templates/fiche_incident.html:10
-#: presentation/templates/instalaciones/detalle.html:9
 #: presentation/templates/instalaciones/form.html:9
 #: presentation/templates/instalaciones/traslado.html:9
+#: presentation/templates/materiales/salida_detalle.html:289
 msgid "Volver"
 msgstr "Back"
 
@@ -863,95 +912,95 @@ msgstr ""
 msgid "ID Incidencia"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:121
-#: presentation/templates/fiche_incident.html:156
+#: presentation/templates/fiche_incident.html:123
+#: presentation/templates/fiche_incident.html:158
 msgid "Usuario"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:144
+#: presentation/templates/fiche_incident.html:146
 msgid "Comentarios"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:177
+#: presentation/templates/fiche_incident.html:179
 msgid "No hay comentarios todavía."
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:183
+#: presentation/templates/fiche_incident.html:185
 msgid "Comentario"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:190
+#: presentation/templates/fiche_incident.html:192
 msgid "Escriba un mensaje…"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:193
+#: presentation/templates/fiche_incident.html:195
 msgid "Enviar"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:203
+#: presentation/templates/fiche_incident.html:205
 msgid "Acciones rápidas"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:219
+#: presentation/templates/fiche_incident.html:222
 msgid "Marcar como Solucionada"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:227
+#: presentation/templates/fiche_incident.html:230
 msgid "Modificar Incidencia"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:232
+#: presentation/templates/fiche_incident.html:235
 msgid "¿Está seguro de eliminar esta incidencia?"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:240
+#: presentation/templates/fiche_incident.html:243
 msgid ""
 "No tiene permiso para modificar esta incidencia. Puede añadir comentarios"
 " arriba."
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:251
+#: presentation/templates/fiche_incident.html:254
 msgid "Cliente Afectado"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:316
+#: presentation/templates/fiche_incident.html:319
 msgid "Cuenta PPPoE"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:321
+#: presentation/templates/fiche_incident.html:324
 msgid "No configurada"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:328
+#: presentation/templates/fiche_incident.html:331
 msgid "Ver Ficha Completa del Cliente"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:338
+#: presentation/templates/fiche_incident.html:341
 msgid "Información de tiempo"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:349
+#: presentation/templates/fiche_incident.html:352
 msgid "Tiempo Transcurrido"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:364
+#: presentation/templates/fiche_incident.html:367
 msgid "¡Atención!"
 msgstr ""
 
-#: presentation/templates/fiche_incident.html:365
+#: presentation/templates/fiche_incident.html:368
 msgid "Incidencia pendiente por más de 30 minutos"
 msgstr ""
 
-#: presentation/templates/incidents.html:55
-#: presentation/templates/incidents.html:56
+#: presentation/templates/incidents.html:64
+#: presentation/templates/incidents.html:65
 msgid "Tarea Bitrix"
 msgstr ""
 
-#: presentation/templates/incidents.html:59
+#: presentation/templates/incidents.html:68
 msgid "Todas"
 msgstr ""
 
-#: presentation/templates/incidents.html:63
+#: presentation/templates/incidents.html:72
 msgid "Sin consultar"
 msgstr ""
 
@@ -960,8 +1009,8 @@ msgid "Mi perfil"
 msgstr "My profile"
 
 #: presentation/templates/perfil.html:9
-msgid "Avatar y contraseña de la cuenta"
-msgstr "Avatar and account password"
+msgid "Avatar, firma y contraseña de la cuenta"
+msgstr "Avatar, signature and account password"
 
 #: presentation/templates/perfil.html:15
 msgid "Cuenta"
@@ -979,19 +1028,19 @@ msgstr "Avatar"
 msgid "Actualizar avatar"
 msgstr "Update avatar"
 
-#: presentation/templates/perfil.html:68
+#: presentation/templates/perfil.html:107
 msgid "Cambiar contraseña"
 msgstr "Change password"
 
-#: presentation/templates/perfil.html:74
+#: presentation/templates/perfil.html:113
 msgid "Nueva contraseña"
 msgstr "New password"
 
-#: presentation/templates/perfil.html:78
+#: presentation/templates/perfil.html:117
 msgid "Confirmar"
 msgstr "Confirm"
 
-#: presentation/templates/perfil.html:81
+#: presentation/templates/perfil.html:120
 msgid "Guardar contraseña"
 msgstr "Save password"
 
@@ -1015,10 +1064,10 @@ msgstr "This action cannot be undone."
 
 #: presentation/templates/instalaciones/_material_linea.html:3
 #: presentation/templates/instalaciones/_traslado_linea.html:4
-#: presentation/templates/instalaciones/detalle.html:149
-#: presentation/templates/instalaciones/detalle.html:197
 #: presentation/templates/instalaciones/form.html:105
 #: presentation/templates/instalaciones/traslado.html:111
+#: presentation/templates/materiales/salida_detalle.html:150
+#: presentation/templates/materiales/salida_detalle.html:198
 msgid "Material"
 msgstr "Equipment"
 
@@ -1029,10 +1078,10 @@ msgstr "Select"
 
 #: presentation/templates/instalaciones/_material_linea.html:10
 #: presentation/templates/instalaciones/_traslado_linea.html:11
-#: presentation/templates/instalaciones/detalle.html:151
-#: presentation/templates/instalaciones/detalle.html:199
 #: presentation/templates/instalaciones/form.html:106
 #: presentation/templates/instalaciones/traslado.html:112
+#: presentation/templates/materiales/salida_detalle.html:152
+#: presentation/templates/materiales/salida_detalle.html:200
 msgid "Cantidad"
 msgstr "Quantity"
 
@@ -1044,73 +1093,11 @@ msgid "Quitar"
 msgstr "Remove"
 
 #: presentation/templates/instalaciones/_traslado_linea.html:13
-#: presentation/templates/instalaciones/detalle.html:200
 #: presentation/templates/instalaciones/form.html:107
 #: presentation/templates/instalaciones/traslado.html:113
+#: presentation/templates/materiales/salida_detalle.html:201
 msgid "Acción"
 msgstr "Action"
-
-#: presentation/templates/instalaciones/detalle.html:19
-msgid "Imprimir"
-msgstr "Print"
-
-#: presentation/templates/instalaciones/detalle.html:26
-msgid "¿Marcar la instalación como terminada?"
-msgstr "Mark the installation as completed?"
-
-#: presentation/templates/instalaciones/detalle.html:29
-msgid "Terminar"
-msgstr "Complete"
-
-#: presentation/templates/instalaciones/detalle.html:34
-msgid "¿Reabrir la instalación?"
-msgstr "Reopen the installation?"
-
-#: presentation/templates/instalaciones/detalle.html:37
-msgid "Reabrir"
-msgstr "Reopen"
-
-#: presentation/templates/instalaciones/detalle.html:106
-msgid "Dirección anterior"
-msgstr "Previous address"
-
-#: presentation/templates/instalaciones/detalle.html:123
-msgid "Dirección de origen"
-msgstr "Origin address"
-
-#: presentation/templates/instalaciones/detalle.html:139
-#: presentation/templates/instalaciones/form.html:100
-msgid "Material entregado"
-msgstr "Delivered material"
-
-#: presentation/templates/instalaciones/detalle.html:141
-msgid "Añadir material"
-msgstr "Add material"
-
-#: presentation/templates/instalaciones/detalle.html:150
-#: presentation/templates/instalaciones/detalle.html:198
-msgid "Modelo"
-msgstr "Model"
-
-#: presentation/templates/instalaciones/detalle.html:166
-msgid "No hay salidas de material para esta instalación."
-msgstr "No material outputs for this installation."
-
-#: presentation/templates/instalaciones/detalle.html:190
-msgid "Material existente del traslado"
-msgstr "Existing equipment of the relocation"
-
-#: presentation/templates/instalaciones/detalle.html:220
-msgid "No se indicó material reutilizado ni retirado."
-msgstr "No reused or removed equipment was indicated."
-
-#: presentation/templates/instalaciones/detalle.html:238
-msgid "Registrada"
-msgstr "Registered"
-
-#: presentation/templates/instalaciones/detalle.html:243
-msgid "Terminada el"
-msgstr "Completed on"
 
 #: presentation/templates/instalaciones/form.html:6
 msgid "Datos de la instalación"
@@ -1122,7 +1109,7 @@ msgid "Buscar técnico por nombre o teléfono..."
 msgstr "Search technician by name or phone..."
 
 #: presentation/templates/instalaciones/form.html:71
-#: presentation/templates/materiales/salida_form.html:97
+#: presentation/templates/materiales/salida_form.html:98
 msgid "no modificable"
 msgstr "not editable"
 
@@ -1144,6 +1131,11 @@ msgstr ""
 #: presentation/templates/instalaciones/traslado.html:92
 msgid "opcional"
 msgstr "optional"
+
+#: presentation/templates/instalaciones/form.html:100
+#: presentation/templates/materiales/salida_detalle.html:139
+msgid "Material entregado"
+msgstr "Delivered material"
 
 #: presentation/templates/instalaciones/form.html:115
 #: presentation/templates/instalaciones/traslado.html:123
@@ -1320,6 +1312,55 @@ msgstr ""
 msgid "Registrar traslado"
 msgstr "Register relocation"
 
+#: presentation/templates/materiales/salida_detalle.html:99
+msgid "Dirección anterior"
+msgstr "Previous address"
+
+#: presentation/templates/materiales/salida_detalle.html:132
+msgid "Dirección de origen"
+msgstr "Origin address"
+
+#: presentation/templates/materiales/salida_detalle.html:141
+msgid "Añadir material"
+msgstr "Add material"
+
+#: presentation/templates/materiales/salida_detalle.html:151
+#: presentation/templates/materiales/salida_detalle.html:199
+msgid "Modelo"
+msgstr "Model"
+
+#: presentation/templates/materiales/salida_detalle.html:191
+msgid "Material existente del traslado"
+msgstr "Existing equipment of the relocation"
+
+#: presentation/templates/materiales/salida_detalle.html:221
+msgid "No se indicó material reutilizado ni retirado."
+msgstr "No reused or removed equipment was indicated."
+
+#: presentation/templates/materiales/salida_detalle.html:274
+msgid "Terminada el"
+msgstr "Completed on"
+
+#: presentation/templates/materiales/salida_detalle.html:299
+msgid "Imprimir"
+msgstr "Print"
+
+#: presentation/templates/materiales/salida_detalle.html:306
+msgid "¿Marcar la instalación como terminada?"
+msgstr "Mark the installation as completed?"
+
+#: presentation/templates/materiales/salida_detalle.html:309
+msgid "Terminar"
+msgstr "Complete"
+
+#: presentation/templates/materiales/salida_detalle.html:314
+msgid "¿Reabrir la instalación?"
+msgstr "Reopen the installation?"
+
+#: presentation/templates/materiales/salida_detalle.html:317
+msgid "Reabrir"
+msgstr "Reopen"
+
 #: presentation/templates/materiales/salidas.html:438
 msgid "El material de una instalación se registra desde"
 msgstr "Installation material is recorded from"
@@ -1328,17 +1369,17 @@ msgstr "Installation material is recorded from"
 msgid "¿Está seguro de que desea eliminar la salida"
 msgstr "Are you sure you want to delete checkout"
 
-#: presentation/templates/partials/_header.html:39
+#: presentation/templates/partials/_header.html:48
 #: presentation/templates/partials/_mensaje_info_modal.html:20
 msgid "Mensaje de información"
 msgstr "Information message"
 
-#: presentation/templates/partials/_header.html:39
+#: presentation/templates/partials/_header.html:48
 #: presentation/templates/partials/_mensaje_info_modal.html:19
 msgid "Mensaje de problema"
 msgstr "Problem message"
 
-#: presentation/templates/partials/_header.html:96
+#: presentation/templates/partials/_header.html:105
 #: presentation/templates/partials/_mensaje_info_modal.html:10
 #: presentation/templates/partials/_mensaje_info_modal.html:24
 msgid "Mensaje"
@@ -1361,8 +1402,8 @@ msgid ""
 "El mensaje de problema se muestra en rojo y el de información en verde. "
 "Se desplaza en la cabecera."
 msgstr ""
-"A problem message is shown in red and an information message in green. "
-"It scrolls in the header."
+"A problem message is shown in red and an information message in green. It"
+" scrolls in the header."
 
 #: presentation/templates/partials/_mensaje_info_modal.html:33
 msgid "Mensaje activo"
@@ -1715,4 +1756,10 @@ msgstr "If it is active, every user sees it. Otherwise it is hidden."
 
 #~ msgid "Información:"
 #~ msgstr "Information of the day"
+
+#~ msgid "No hay salidas de material para esta instalación."
+#~ msgstr "No material outputs for this installation."
+
+#~ msgid "Registrada"
+#~ msgstr "Registered"
 

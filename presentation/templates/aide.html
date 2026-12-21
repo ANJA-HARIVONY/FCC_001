@@ -325,7 +325,7 @@
 
                 {% if current_user.is_authenticated and current_user.is_admin() %}
                 <!-- MATERIALES (admin) -->
-                <section id="materiales" class="aide-section" data-aide-keywords="materiales catalogo salida uso interno incidencia instalacion tecnico atencion al cliente destinatario herramientas eliminar ordenar nombre modelo busqueda filtros barra nota entrega imprimir firma fecha registro a5 a4 copia">
+                <section id="materiales" class="aide-section" data-aide-keywords="materiales catalogo salida uso interno incidencia instalacion tecnico atencion al cliente destinatario herramientas eliminar ordenar nombre modelo busqueda filtros barra nota entrega imprimir firma autorizado png fecha registro a5 a4 copia">
                     <div class="aide-section-card">
                         <div class="aide-section-head">
                             <span class="aide-section-icon"><i class="fas fa-toolbox"></i></span>
@@ -342,7 +342,7 @@
                                 <li><i class="fas fa-plus-circle"></i><span><strong>Nueva salida:</strong> desde el hub o la lista <em>Salidas de material</em>. La ventana solo ofrece <em>Uso interno</em> (sin cliente) o <em>Incidencia</em> (cliente obligatorio). El destinatario puede ser un técnico o una persona de atención al cliente.</span></li>
                                 <li><i class="fas fa-building"></i><span><strong>Instalación:</strong> el material de una instalación no se crea desde esa ventana. Se indica en <em>Nueva instalación</em> o con <em>Añadir material</em> en la ficha de la instalación.</span></li>
                                 <li><i class="fas fa-clipboard-list"></i><span><strong>Lista de salidas:</strong> fecha, tipo, destinatario, cliente y materiales. Acciones: Ver, Modificar, Copiar y, solo para admin, <em>Eliminar</em> (con confirmación). La búsqueda es una barra: pulse Buscar, Tipo, Destinatario, Material, Desde o Hasta, elija en el panel y confirme con el botón rojo. Al pie, a la derecha de la paginación, se elige 50, 100, 200 o 500 filas. Imprimir y Excel exportan la página actual.</span></li>
-                                <li><i class="fas fa-file-invoice"></i><span><strong>Nota de entrega:</strong> <em>Ver</em> abre la salida como una nota de entrega en A5: fecha de registro, tipo de salida, destinatario en dos líneas y dos columnas (nombre y teléfono, dirección y barrio), 13 líneas de material (en blanco si hay menos) y tres firmas. La columna <em>Cantidad</em> está centrada y muestra el valor con dos decimales (por ejemplo 1,00). Quien recibe el material aparece en <em>Recibido por</em>. <em>Imprimir</em> coloca una hoja A5 horizontal en la parte superior de un A4 vertical, con una línea de corte y unas tijeras en el centro del papel. La hoja impresa conserva los mismos colores que la vista previa: logo, cabecera de la tabla, distintivos de tipo y de estado.</span></li>
+                                <li><i class="fas fa-file-invoice"></i><span><strong>Nota de entrega:</strong> <em>Ver</em> abre la salida como una nota de entrega en A5: fecha de registro, tipo de salida, destinatario en dos líneas y dos columnas (nombre y teléfono, dirección y barrio), 13 líneas de material (en blanco si hay menos) y tres firmas. La columna <em>Cantidad</em> está centrada y muestra el valor con dos decimales (por ejemplo 1,00). Quien recibe el material aparece en <em>Recibido por</em>. Si quien registró la salida tiene una firma PNG, aparece en <em>Autorizado por</em>. <em>Entregado por</em> y <em>Recibido por</em> se firman a mano. <em>Imprimir</em> coloca una hoja A5 horizontal en la parte superior de un A4 vertical, con una línea de corte y unas tijeras en el centro del papel. La hoja impresa conserva los mismos colores que la vista previa: logo, cabecera de la tabla, distintivos de tipo y de estado.</span></li>
                                 <li><i class="fas fa-chart-bar"></i><span><strong>Informe de salidas:</strong> elija fechas, tipo de salida, destinatario y material, luego <em>Generar</em>. Puede exportar el resultado en Excel.</span></li>
                                 <li><i class="fas fa-id-card"></i><span><strong>Ficha de materiales:</strong> desde <em>Usuarios</em>, en una cuenta Técnico el botón <em>Ficha</em> muestra el material asignado. En Atención al cliente, <em>Materiales</em> abre la misma ficha; <em>Ficha</em> sigue mostrando los retrasos. Una salida de instalación sigue asignada a un técnico.</span></li>
                             </ul>
@@ -351,7 +351,7 @@
                 </section>
 
                 <!-- INSTALACIONES (admin) -->
-                <section id="instalaciones" class="aide-section" data-aide-keywords="instalaciones nueva traslado en curso terminada tecnico cliente sitio material entregado reabrir copiar informacion ficha eliminar busqueda filtros barra nota entrega imprimir a5 a4 copia">
+                <section id="instalaciones" class="aide-section" data-aide-keywords="instalaciones nueva traslado en curso terminada tecnico cliente sitio material entregado reabrir copiar informacion ficha eliminar busqueda filtros barra nota entrega imprimir firma autorizado png a5 a4 copia">
                     <div class="aide-section-card">
                         <div class="aide-section-head">
                             <span class="aide-section-icon"><i class="fas fa-building"></i></span>
@@ -368,7 +368,7 @@
                                 <li><i class="fas fa-lock"></i><span><strong>Edición:</strong> cliente, sitio y tipo no se cambian al modificar. Puede ajustar fecha, técnico y observaciones.</span></li>
                                 <li><i class="fas fa-copy"></i><span><strong>Copiar información:</strong> en la ficha, entre <em>Volver</em> y <em>Modificar</em>, copia el cliente, los materiales y el técnico, igual que en la lista.</span></li>
                                 <li><i class="fas fa-check-circle"></i><span><strong>Terminar:</strong> en la ficha, <em>Terminar</em> pasa el estado a <span class="badge bg-success">Terminada</span>. Solo un administrador puede <em>Reabrir</em>.</span></li>
-                                <li><i class="fas fa-file-invoice"></i><span><strong>Ficha:</strong> <em>Ver</em> abre la instalación con la misma nota de entrega que una salida, en A5: fecha de registro, tipo, cliente, material, observaciones y tres firmas. La columna <em>Cantidad</em> está centrada y muestra el valor con dos decimales (por ejemplo 1,00). El técnico aparece en <em>Recibido por</em>. <em>Imprimir</em> coloca una hoja A5 horizontal en la parte superior de un A4 vertical, con una línea de corte y unas tijeras en el centro del papel. La hoja impresa conserva los mismos colores que la vista previa: logo, cabecera de la tabla, distintivos de tipo y de estado. En un traslado, el material reutilizado o retirado aparece en la misma hoja.</span></li>
+                                <li><i class="fas fa-file-invoice"></i><span><strong>Ficha:</strong> <em>Ver</em> abre la instalación con la misma nota de entrega que una salida, en A5: fecha de registro, tipo, cliente, material, observaciones y tres firmas. La columna <em>Cantidad</em> está centrada y muestra el valor con dos decimales (por ejemplo 1,00). El técnico aparece en <em>Recibido por</em>. Si quien registró la instalación tiene una firma PNG, aparece en <em>Autorizado por</em>. <em>Entregado por</em> y <em>Recibido por</em> se firman a mano. <em>Imprimir</em> coloca una hoja A5 horizontal en la parte superior de un A4 vertical, con una línea de corte y unas tijeras en el centro del papel. La hoja impresa conserva los mismos colores que la vista previa: logo, cabecera de la tabla, distintivos de tipo y de estado. En un traslado, el material reutilizado o retirado aparece en la misma hoja.</span></li>
                                 <li><i class="fas fa-dolly"></i><span><strong>Más material:</strong> <em>Añadir material</em>, junto al material entregado, abre una salida de tipo Instalación, con el cliente ya fijado. Cada salida vinculada se abre con <em>Ver</em>.</span></li>
                                 <li><i class="fas fa-truck-moving"></i><span><strong>Traslado:</strong> en la ficha del cliente, botón <em>Traslado</em>. Indique la nueva dirección, el técnico y, si aplica, el material <em>Reutilizado</em> o <em>Retirado</em>. El material nuevo se añade después en la ficha de esa instalación.</span></li>
                                 <li><i class="fas fa-trash"></i><span><strong>Eliminar:</strong> desde la ficha o desde la lista, con confirmación. Solo para instalaciones <span class="badge bg-primary">Nueva</span>: las salidas de material vinculadas se eliminan también. Un traslado no se puede eliminar.</span></li>
@@ -421,7 +421,7 @@
                 </section>
 
                 <!-- PERFIL -->
-                <section id="perfil" class="aide-section" data-aide-keywords="perfil avatar foto contraseña sesion inactividad ver foto">
+                <section id="perfil" class="aide-section" data-aide-keywords="perfil avatar foto firma png transparente contraseña sesion inactividad ver foto">
                     <div class="aide-section-card">
                         <div class="aide-section-head">
                             <span class="aide-section-icon"><i class="fas fa-user-circle"></i></span>
@@ -433,6 +433,7 @@
                         <div class="aide-section-body">
                             <ul class="aide-list">
                                 <li><i class="fas fa-camera"></i><span><strong>Avatar:</strong> en <em>Perfil</em> (barra lateral o menú de usuario) suba una foto JPG, PNG o WEBP. Pulse la foto para verla en grande.</span></li>
+                                <li><i class="fas fa-signature"></i><span><strong>Firma:</strong> en <em>Perfil</em>, suba un PNG con fondo transparente (máx. 2 MB). Esa imagen aparece en <em>Autorizado por</em> de las notas de entrega que usted registre. Puede sustituirla o eliminarla.</span></li>
                                 <li><i class="fas fa-key"></i><span><strong>Cambiar contraseña:</strong> misma página, sección <em>Cambiar contraseña</em>. El nombre y el teléfono de la cuenta los gestiona un administrador en <em>Usuarios</em>.</span></li>
                                 <li><i class="fas fa-clock"></i><span><strong>Sesión:</strong> si permanece inactivo, aparece el aviso <em>Sesión a punto de expirar</em>. Puede pulsar <em>Seguir conectado</em> o <em>Cerrar sesión</em>.</span></li>
                             </ul>
@@ -514,6 +515,19 @@
                                     <div id="faq-5" class="accordion-collapse collapse" data-bs-parent="#aide-faq-accordion">
                                         <div class="accordion-body">
                                             Abra el informe generado desde <em>Informes</em> → lista de informes recientes o detalle. En la página del informe, pulse <strong>Exportar Excel</strong> para descargar un archivo .xlsx con el resumen y los datos tabulares. También puede usar <strong>Imprimir</strong> para obtener una copia en papel.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="accordion-item aide-faq-item" data-aide-keywords="firma png transparente perfil autorizado nota entrega">
+                                    <h3 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-firma">
+                                            <i class="fas fa-circle-question me-2"></i>¿Cómo añado mi firma a las notas de entrega?
+                                        </button>
+                                    </h3>
+                                    <div id="faq-firma" class="accordion-collapse collapse" data-bs-parent="#aide-faq-accordion">
+                                        <div class="accordion-body">
+                                            Abra <em>Perfil</em> y, en <strong>Firma</strong>, suba un archivo PNG con fondo transparente (máx. 2 MB). La imagen se muestra en <em>Autorizado por</em> de las salidas e instalaciones que usted registre. El SuperAdmin también puede cargarla desde <em>Usuarios</em> → <em>Editar</em>.
                                         </div>
                                     </div>
                                 </div>
@@ -659,7 +673,7 @@
 
                 {% if current_user.is_authenticated and current_user.is_superadmin() %}
                 <!-- ADMINISTRACION (superadmin) -->
-                <section id="administracion" class="aide-section" data-aide-keywords="administracion superadmin admin usuarios trazabilidad base de datos mariadb tecnico">
+                <section id="administracion" class="aide-section" data-aide-keywords="administracion superadmin admin usuarios firma png trazabilidad base de datos mariadb tecnico">
                     <div class="aide-section-card aide-section-card-admin">
                         <div class="aide-section-head">
                             <span class="aide-section-icon aide-section-icon-admin"><i class="fas fa-cog"></i></span>
@@ -676,7 +690,7 @@
                                     <i class="fas fa-users-cog"></i>
                                     <div>
                                         <strong>Usuarios</strong>
-                                        <p>Cuentas con rol SuperAdmin, Admin o Usuario, y categoría Atención al cliente o Técnico. El Admin accede a Materiales e Instalaciones, limitados a su agencia y su ciudad. El SuperAdmin ve todos los movimientos y accede además a Usuarios, Trazabilidad y Base de datos. La lista se filtra con una barra: pulse Buscar, Rol, Categoría, Estado, Ciudad o Agencia, elija en el panel y confirme con el botón rojo. En el listado, <em>Ficha</em> abre los retrasos de Atención al cliente o el material asignado al técnico. <em>Materiales</em>, en Atención al cliente, abre el material asignado. Un usuario no puede desactivar su propia cuenta.</p>
+                                        <p>Cuentas con rol SuperAdmin, Admin o Usuario, y categoría Atención al cliente o Técnico. El Admin accede a Materiales e Instalaciones, limitados a su agencia y su ciudad. El SuperAdmin ve todos los movimientos y accede además a Usuarios, Trazabilidad y Base de datos. La lista se filtra con una barra: pulse Buscar, Rol, Categoría, Estado, Ciudad o Agencia, elija en el panel y confirme con el botón rojo. En el listado, <em>Ficha</em> abre los retrasos de Atención al cliente o el material asignado al técnico. <em>Materiales</em>, en Atención al cliente, abre el material asignado. Un usuario no puede desactivar su propia cuenta. En <em>Editar usuario</em>, el SuperAdmin puede subir, sustituir o eliminar la firma PNG de esa cuenta.</p>
                                     </div>
                                 </div>
                                 <div class="aide-feature">

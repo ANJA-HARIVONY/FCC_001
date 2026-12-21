@@ -255,6 +255,12 @@
                 --
                 {% endif %}
             </p>
+            {% if doc and doc.registrado_por and doc.registrado_por.firma_src %}
+            <img src="{{ doc.registrado_por.firma_src }}"
+                 alt=""
+                 class="salida-bl__sign-img"
+                 onerror="this.remove();">
+            {% endif %}
             <p class="salida-bl__sign-line">Firma</p>
         </section>
     </div>

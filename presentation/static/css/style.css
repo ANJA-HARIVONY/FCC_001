@@ -4111,6 +4111,28 @@ a.mobile-list-card__chip:focus {
     background: rgba(15, 20, 28, 0.04);
 }
 
+.perfil-firma-preview {
+    min-height: 4.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: var(--ui-radius-sm, 12px);
+    background-color: #fff;
+    background-image:
+        linear-gradient(45deg, #ececec 25%, transparent 25%),
+        linear-gradient(-45deg, #ececec 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #ececec 75%),
+        linear-gradient(-45deg, transparent 75%, #ececec 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.perfil-firma-img {
+    display: block;
+    max-width: 100%;
+    max-height: 4.5rem;
+    object-fit: contain;
+}
+
 .perfil-avatar-full {
     max-width: 100%;
     max-height: 70vh;
@@ -4394,6 +4416,14 @@ a.mobile-list-card__chip:focus {
     min-height: 8.5rem;
     display: flex;
     flex-direction: column;
+}
+
+.salida-bl__sign-img {
+    display: block;
+    max-width: 100%;
+    max-height: 3.4rem;
+    margin: 0.15rem auto 0;
+    object-fit: contain;
 }
 
 .salida-bl__sign-line {
@@ -4771,6 +4801,11 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
 
 .salida-bl--nota .salida-bl__sign {
     min-height: 18mm;
+}
+
+.salida-bl--nota .salida-bl__sign-img {
+    max-height: 9mm;
+    margin-top: 1px;
 }
 
 .salida-bl--nota .salida-bl__sign-line {
