@@ -5,7 +5,8 @@ description: >-
   commits au format Conventional Commits en français, push, merge d'une
   branche feature dans main, et suppression de la branche. Utiliser quand
   l'utilisateur demande un commit, un push, un merge vers main, de terminer
-  une branche, de supprimer une branche, ou d'aligner le dépôt sur origin.
+  une branche, de supprimer une branche, d'aligner le dépôt sur origin, ou
+  de faire le nécessaire pour Git jusqu'au nettoyage de branche.
 ---
 
 # Workflow Git — FCC_001
@@ -49,13 +50,26 @@ docs(specs): mettre à jour la demande d'animation UX
 ## Push
 
 - Après commit : `git push` (branche courante vers `origin`).
+- Si la branche n’a pas d’upstream : `git push -u origin HEAD`.
 - **Ne pas** `git push --force` sur `main` / `master` sans demande explicite de l’utilisateur.
+
+## Cycle complet jusqu’au nettoyage de branche
+
+Quand l’utilisateur demande de faire le nécessaire pour Git jusqu’au nettoyage de branche, de terminer une branche, ou formule équivalente (« jusqu’au nettoyage », « merge et supprimer la branche ») :
+
+1. Si des changements pertinents ne sont pas commités : les committer d’abord (section commit). Ne pas s’arrêter pour redemander.
+2. Si le skill Git ou une règle a été modifié dans la même demande : commit séparé `docs(skills): …` avant le merge.
+3. Pousser la branche feature (`git push -u origin HEAD` si besoin).
+4. Enchaîner merge dans `main`, push de `main`, puis suppression de la branche (sections suivantes).
+5. Rester sur `main`. Confirmer `git status -sb` → `main...origin/main`.
+
+Ne pas lancer ce cycle si l’utilisateur demande seulement un commit ou seulement un push.
 
 ## Terminer une branche feature (merge dans main)
 
 Quand l’utilisateur a fini une branche et demande de merger dans `main` puis de pousser :
 
-1. Vérifier que le working tree est propre (`git status`). S’il y a des changements non commités, s’arrêter et demander.
+1. Vérifier que le working tree est propre (`git status`). S’il y a des changements non commités **et** que l’utilisateur n’a pas demandé le cycle complet : s’arrêter et demander.
 2. `git fetch origin` puis comparer :
    - commits de la feature absents de `main` : `git log --oneline main..HEAD`
    - commits de `origin/main` absents de la feature : `git log --oneline HEAD..origin/main`
@@ -85,4 +99,5 @@ Rester sur `main`. Ne pas supprimer `main`. Utiliser `-D` seulement si l’utili
 - [ ] Pas de secrets (.env, clés) dans le commit
 - [ ] Push uniquement si l’utilisateur le demande
 - [ ] Merge dans `main` uniquement si l’utilisateur le demande
+- [ ] Cycle complet (« nécessaire pour Git », « jusqu’au nettoyage de branche ») : commit si besoin, push feature, merge `main`, push `main`, suppression de la branche
 - [ ] Après merge + push : suppression automatique de la branche feature (local + origin si elle existe)
