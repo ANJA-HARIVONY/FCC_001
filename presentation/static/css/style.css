@@ -1339,11 +1339,69 @@ body.login-page {
     flex-shrink: 0;
 }
 
-.login-aside__copy {
+.login-aside__foot {
     margin: auto 0 0;
     padding-top: 1.5rem;
+}
+
+.login-aside__copy {
+    margin: 0.65rem 0 0;
+    padding-top: 0;
     font-size: 0.8rem;
     color: rgba(255, 255, 255, 0.45);
+}
+
+.login-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem 0.85rem;
+}
+
+.login-logos--mobile {
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+
+.login-logos__img {
+    display: block;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+.login-logos__anja-wrap {
+    display: block;
+    position: relative;
+    width: 79px;
+    height: 34px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.login-logos__img--anja {
+    position: absolute;
+    width: 121px;
+    height: 121px;
+    max-width: none;
+    max-height: none;
+    left: -25px;
+    top: -39px;
+}
+
+.login-logos__img--connexia {
+    max-height: 28px;
+    max-width: 140px;
+}
+
+.login-logos__img--python {
+    max-height: 34px;
+    max-width: 28px;
+}
+
+.login-logos__img--flask {
+    width: 34px;
+    height: 34px;
 }
 
 .login-main {

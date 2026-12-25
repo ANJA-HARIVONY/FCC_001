@@ -2373,6 +2373,63 @@ body.app-layout-v2 .app-footer {
     border-top: 1px solid var(--app-footer-border);
 }
 
+body.app-layout-v2 .app-footer__inner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+body.app-layout-v2 .app-footer__logos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.85rem 1.15rem;
+    margin-bottom: 0.75rem;
+}
+
+body.app-layout-v2 .app-footer__logo {
+    display: block;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+}
+
+body.app-layout-v2 .app-footer__logo-anja-wrap {
+    display: block;
+    position: relative;
+    width: 79px;
+    height: 34px;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+body.app-layout-v2 .app-footer__logo--anja {
+    position: absolute;
+    width: 121px;
+    height: 121px;
+    max-width: none;
+    max-height: none;
+    left: -25px;
+    top: -39px;
+}
+
+body.app-layout-v2 .app-footer__logo--connexia {
+    max-height: 34px;
+    max-width: 170px;
+}
+
+body.app-layout-v2 .app-footer__logo--python {
+    max-height: 34px;
+    max-width: 28px;
+}
+
+body.app-layout-v2 .app-footer__logo--flask {
+    width: 34px;
+    height: 34px;
+}
+
 body.app-layout-v2 .app-footer__copy {
     font-size: 0.85rem;
     font-weight: 600;
@@ -2388,6 +2445,22 @@ body.app-layout-v2 .app-footer__version {
     margin-top: 0.35rem;
     font-size: 0.75rem;
     color: #6c757d;
+}
+
+@media (max-width: 575.98px) {
+    body.app-layout-v2 .app-footer {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    body.app-layout-v2 .app-footer__logos {
+        gap: 0.55rem 0.75rem;
+    }
+
+    body.app-layout-v2 .app-footer__logo--connexia {
+        max-width: 130px;
+        max-height: 28px;
+    }
 }
 
 /* ---------- Flash messages ---------- */

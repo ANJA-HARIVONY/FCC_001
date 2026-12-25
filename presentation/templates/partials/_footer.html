@@ -1,5 +1,13 @@
 <footer class="app-footer" role="contentinfo">
-    <div class="app-footer__inner" style="display: flex; justify-content:center; align-items: center; flex-direction: column;">
+    <div class="app-footer__inner">
+        <div class="app-footer__logos">
+            <span class="app-footer__logo-anja-wrap">
+                <img src="{{ url_for('static', filename='img/mylogo_anja.png') }}" alt="" class="app-footer__logo app-footer__logo--anja">
+            </span>
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CONNEXIA" class="app-footer__logo app-footer__logo--connexia">
+            <img src="{{ url_for('static', filename='img/python-logo.svg') }}" alt="Python" class="app-footer__logo app-footer__logo--python">
+            <img src="{{ url_for('static', filename='img/flask-logo.svg') }}" alt="Flask" class="app-footer__logo app-footer__logo--flask">
+        </div>
         <p class="app-footer__copy mb-1">&copy; 2026 CONNEXIA - Registro de Atención al cliente - Reservados todos los derechos</p>
         <p class="app-footer__meta mb-0">Teléfono: 222 304 981 · Email: anjaharivoni@gmail.com | jefe.incidencias@conexxiaeg.com</p>
         <p class="app-footer__version mb-0">Versión {{ app_version }} by Python Flask</p>

@@ -7,7 +7,7 @@
     {% include 'partials/_favicons.html' %}
     <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
     <link href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}" rel="stylesheet">
-    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css', v='20261225d') }}" rel="stylesheet">
 </head>
 <body class="login-page">
     <div class="login-layout">
@@ -23,7 +23,17 @@
                     <li><i class="fas fa-headset" aria-hidden="true"></i> Gestión de incidencias y clientes</li>
                     <li><i class="fas fa-chart-line" aria-hidden="true"></i> Informes y seguimiento operativo</li>
                 </ul>
-                <p class="login-aside__copy">&copy; 2026 CONNEXIA</p>
+                <div class="login-aside__foot">
+                    <div class="login-logos">
+                        <span class="login-logos__anja-wrap">
+                            <img src="{{ url_for('static', filename='img/mylogo_anja.png') }}" alt="" class="login-logos__img login-logos__img--anja">
+                        </span>
+                        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CONNEXIA" class="login-logos__img login-logos__img--connexia">
+                        <img src="{{ url_for('static', filename='img/python-logo.svg') }}" alt="Python" class="login-logos__img login-logos__img--python">
+                        <img src="{{ url_for('static', filename='img/flask-logo.svg') }}" alt="Flask" class="login-logos__img login-logos__img--flask">
+                    </div>
+                    <p class="login-aside__copy">&copy; 2026 CONNEXIA</p>
+                </div>
             </div>
         </aside>
 
@@ -99,7 +109,15 @@
                     </button>
                 </form>
 
-                <p class="app-login-box__footer text-center mt-4 mb-0 d-lg-none">&copy; 2026 CONNEXIA</p>
+                <div class="login-logos login-logos--mobile d-lg-none">
+                    <span class="login-logos__anja-wrap">
+                        <img src="{{ url_for('static', filename='img/mylogo_anja.png') }}" alt="" class="login-logos__img login-logos__img--anja">
+                    </span>
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CONNEXIA" class="login-logos__img login-logos__img--connexia">
+                    <img src="{{ url_for('static', filename='img/python-logo.svg') }}" alt="Python" class="login-logos__img login-logos__img--python">
+                    <img src="{{ url_for('static', filename='img/flask-logo.svg') }}" alt="Flask" class="login-logos__img login-logos__img--flask">
+                </div>
+                <p class="app-login-box__footer text-center mt-3 mb-0 d-lg-none">&copy; 2026 CONNEXIA</p>
             </div>
         </main>
     </div>
