@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _('Solicitud ALM-01') }} #{{ salida.id }}{% endblock %}
+{% block page_icon %}<i class="fas fa-file-alt" aria-hidden="true"></i>{% endblock %}
+{% block page_title %}{{ _('Solicitud ALM-01') }} #{{ salida.id }}{% endblock %}
+{% block page_subtitle %}{{ _('Solicitud de materiales para Administración') }}{% endblock %}
+
+{% block page_actions %}
+<a href="{{ url_for('materiales_salida_detalle', salida_id=salida.id) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ _('Volver') }}
+</a>
+<button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+    <i class="fas fa-print me-1" aria-hidden="true"></i>{{ _('Imprimir') }}
+</button>
+{% endblock %}
+
+{% block page_breadcrumb %}
+<nav aria-label="breadcrumb" class="app-breadcrumb page-title-breadcrumb">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{{ url_for('materiales_hub') }}">{{ _('Materiales') }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('materiales_salidas') }}">{{ _('Salidas') }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('materiales_salida_detalle', salida_id=salida.id) }}">#{{ salida.id }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page">ALM-01</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+<article class="alm-doc" lang="es" aria-label="Formulario ALM-01 – Solicitud de materiales">
+    <svg class="alm-doc__mark" viewBox="0 0 200 550" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M0 0 200 120v130L0 110Z M0 190l48-30 100 62-48 30-50-30v50l150 100v90L0 350Z M0 440l48-30 82 52L0 550Z"/>
+    </svg>
+
+    <div class="alm-doc__body">
+        <div class="alm-doc__brand">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="CONNEXIA" class="alm-doc__logo">
+            <span class="alm-doc__tagline">Internet Services</span>
+        </div>
+
+        <div class="alm-doc__head">
+            <div>Departamento de Administración, Recursos Humanos y Logística</div>
+            <div>Sistema de control de almacenes</div>
+        </div>
+
+        <div class="alm-doc__title">Formulario ALM-01</div>
+        <div class="alm-doc__title">Solicitud de materiales</div>
+
+        <div class="alm-doc__fields">
+            <div class="alm-doc__field">
+                <span>N.º de solicitud:</span>
+                <span class="alm-doc__value alm-doc__value--short" data-alm="numero">&nbsp;</span>
+            </div>
+            <div class="alm-doc__field">
+                <span>Fecha:</span>
+                <span class="alm-doc__value alm-doc__value--short" data-alm="fecha">{{ solicitud.fecha.strftime('%d / %m / %Y') if solicitud.fecha else '____ / ____ / ______' }}</span>
+            </div>
+            <div class="alm-doc__field">
+                <span>Departamento solicitante:</span>
+                <span class="alm-doc__value" data-alm="departamento">{{ solicitud.departamento }}</span>
+            </div>
+            <div class="alm-doc__field">
+                <span>Responsable solicitante:</span>
+                <span class="alm-doc__value" data-alm="responsable">{{ solicitud.responsable }}</span>
+            </div>
+            <div class="alm-doc__field">
+                <span>Finalidad o justificación del pedido:</span>
+                <span class="alm-doc__value" data-alm="finalidad">{{ solicitud.finalidad }}</span>
+            </div>
+
+            <table class="alm-doc__table">
+                <thead>
+                    <tr>
+                        <th scope="col">Descripción del material</th>
+                        <th scope="col" class="alm-doc__qty">Cantidad solicitada</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for linea in solicitud.lineas %}
+                    <tr>
+                        <td>{{ linea.descripcion }}</td>
+                        <td class="alm-doc__qty">{{ linea.cantidad }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td>&nbsp;</td>
+                        <td class="alm-doc__qty">&nbsp;</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="alm-doc__field alm-doc__field--notes">
+                <span>OBSERVACIONES:</span>
+                <div class="alm-doc__notes" data-alm="observaciones">{{ solicitud.observaciones }}</div>
+            </div>
+
+            <div class="alm-doc__signs">
+                <div>FIRMAS:</div>
+                <div>Solicitado por:</div>
+                <div class="alm-doc__field alm-doc__field--sign">
+                    <span>Nombre y firma:</span>
+                    <span class="alm-doc__value">
+                        <span data-alm="solicitante">{{ solicitud.solicitante }}</span>
+                        {% if solicitud.firma_src %}
+                        <img src="{{ solicitud.firma_src }}" alt="" class="alm-doc__sign-img" onerror="this.remove();">
+                        {% endif %}
+                    </span>
+                </div>
+
+                <div class="alm-doc__auth">AUTORIZACIÓN DEL DEPARTAMENTO DE ADMINISTRACIÓN, RR. HH. Y LOGÍSTICA.</div>
+                <div class="alm-doc__options">
+                    <div><span class="alm-doc__box" aria-hidden="true"></span>Aprobado</div>
+                    <div><span class="alm-doc__box" aria-hidden="true"></span>Aprobado parcialmente</div>
+                    <div><span class="alm-doc__box" aria-hidden="true"></span>Denegado</div>
+                </div>
+                <div class="alm-doc__field">
+                    <span>Observaciones:</span>
+                    <span class="alm-doc__value">&nbsp;</span>
+                </div>
+                <div class="alm-doc__auth-sign">
+                    <div class="alm-doc__field">
+                        <span>Firma:</span>
+                        <span class="alm-doc__value alm-doc__value--short">&nbsp;</span>
+                    </div>
+                    <div class="alm-doc__field">
+                        <span>Fecha:</span>
+                        <span>____ / ____ / ______</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alm-doc__foot">
+        <img src="{{ url_for('static', filename='img/Asset-1.svg') }}" alt="" class="alm-doc__foot-icon">
+        <div class="alm-doc__foot-cols">
+            <div class="alm-doc__foot-col">
+                <div class="alm-doc__foot-title">Malabo</div>
+                <ul>
+                    <li>Km5 en frente del Edificio Lea, Malabo II</li>
+                    <li>B/ Esperanza 1, cerca del centro de salud</li>
+                    <li>Centro Comercial Afrimall</li>
+                </ul>
+            </div>
+            <div class="alm-doc__foot-col">
+                <div class="alm-doc__foot-title">Bata</div>
+                <ul><li>Los Cocos, Mondoasi (Al lado de Bange)</li></ul>
+            </div>
+            <div class="alm-doc__foot-col">
+                <div class="alm-doc__foot-title">Mongomo</div>
+                <ul><li>C/ Avenida de los presidentes</li></ul>
+            </div>
+            <div class="alm-doc__foot-col">
+                <div class="alm-doc__foot-title">C. de la Paz</div>
+                <ul><li>Grand Hotel Djibloho</li></ul>
+            </div>
+            <div class="alm-doc__foot-col alm-doc__foot-col--contact">
+                <div class="alm-doc__foot-title">Contactos</div>
+                <div><i class="fas fa-phone" aria-hidden="true"></i> Telf: 1515</div>
+                <div><i class="fab fa-whatsapp" aria-hidden="true"></i> WhatsApp: (+240) 222 216 710</div>
+                <div class="alm-doc__web">www.conexxiaeg.com</div>
+            </div>
+        </div>
+    </div>
+</article>
+</div>
+{% endblock %}

@@ -3,7 +3,8 @@
 # Déploiement complet avec MariaDB et l'application Flask
 # =============================================================================
 # Usage: docker compose up -d
-# Test local (Ubuntu / poste dev) : définir FLASK_ENV=development dans .env
+# Test local : docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
+# phpMyAdmin (local uniquement) : docker compose --profile with-pma up -d
 # Avec Nginx: docker compose --profile with-nginx up -d
 # =============================================================================
 
@@ -16,17 +17,15 @@ services:
     container_name: fcc_001_mariadb
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-${DB_PASSWORD:?Definir DB_PASSWORD dans .env}}
       MYSQL_DATABASE: ${DB_NAME:-fcc_001_db}
       MYSQL_USER: ${DB_USER:-fcc_user}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-fcc_password}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD dans .env}
       MYSQL_CHARSET: utf8mb4
       MYSQL_COLLATION: utf8mb4_unicode_ci
     volumes:
       - mariadb_data:/var/lib/mysql
       - ./data/init:/docker-entrypoint-initdb.d:ro
-    ports:
-      - "${DB_PORT_EXTERNAL:-3307}:3306"
     networks:
       - fcc_network
     healthcheck:
@@ -44,13 +43,15 @@ services:
       --interactive-timeout=28800
 
   # ===========================================================================
-  # phpMyAdmin — interface web MariaDB
-  # http://localhost:8081  (MariaDB n'a pas de page HTTP sur le port 3307)
+  # phpMyAdmin — local uniquement (profile with-pma), écoute localhost
+  # docker compose --profile with-pma up -d
   # ===========================================================================
   phpmyadmin:
     image: phpmyadmin:5
     container_name: fcc_001_phpmyadmin
     restart: unless-stopped
+    profiles:
+      - with-pma
     depends_on:
       mariadb:
         condition: service_healthy
@@ -59,7 +60,7 @@ services:
       PMA_PORT: 3306
       UPLOAD_LIMIT: 64M
     ports:
-      - "${PHPMYADMIN_PORT:-8081}:80"
+      - "127.0.0.1:${PHPMYADMIN_PORT:-8081}:80"
     networks:
       - fcc_network
 
@@ -81,8 +82,8 @@ services:
     environment:
       # Time zone
       TZ: Africa/Malabo
-      # Configuration Flask (lire .env : development en local, production au déploiement)
-      FLASK_ENV: ${FLASK_ENV:-production}
+      # Production par défaut. Le overlay docker-compose.local.yml repasse en development.
+      FLASK_ENV: production
       FLASK_APP: core/app.py
       SECRET_KEY: ${SECRET_KEY:?Definir SECRET_KEY dans .env (openssl rand -hex 32)}
       
@@ -91,19 +92,19 @@ services:
       DB_PORT: 3306
       DB_NAME: ${DB_NAME:-fcc_001_db}
       DB_USER: ${DB_USER:-fcc_user}
-      DB_PASSWORD: ${DB_PASSWORD:-fcc_password}
+      DB_PASSWORD: ${DB_PASSWORD:?Definir DB_PASSWORD dans .env}
       
       # Configuration Application
       APP_NAME: ${APP_NAME:-FCC_001 - Atención al Cliente}
       APP_VERSION: ${APP_VERSION:-2.0.0}
       
       # Configuration Logs
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_LEVEL: INFO
       
-      # Initialisation : false = base vide + opérateur admin/admin uniquement
+      # Initialisation : false = base vide + 1 superadmin si DEFAULT_ADMIN_PASSWORD est défini
       INIT_SAMPLE_DATA: ${INIT_SAMPLE_DATA:-false}
       DEFAULT_ADMIN_USER: ${DEFAULT_ADMIN_USER:-admin}
-      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-admin}
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:?Definir DEFAULT_ADMIN_PASSWORD dans .env (min. 12 caracteres, distinto de admin)}
       
       # Configuration Gunicorn
       PORT: 5001

@@ -332,7 +332,7 @@
 
                 {% if current_user.is_authenticated and current_user.is_admin() %}
                 <!-- MATERIALES (admin) -->
-                <section id="materiales" class="aide-section" data-aide-keywords="materiales catalogo salida uso interno incidencia instalacion tecnico atencion al cliente destinatario herramientas eliminar ordenar nombre modelo busqueda filtros barra nota entrega imprimir firma autorizado png fecha registro a5 a4 copia">
+                <section id="materiales" class="aide-section" data-aide-keywords="materiales catalogo salida uso interno incidencia instalacion tecnico atencion al cliente destinatario herramientas eliminar ordenar nombre modelo busqueda filtros barra nota entrega imprimir firma autorizado png fecha registro a5 a4 copia solicitud alm-01 formulario administracion almacen">
                     <div class="aide-section-card">
                         <div class="aide-section-head">
                             <span class="aide-section-icon"><i class="fas fa-toolbox"></i></span>
@@ -350,6 +350,7 @@
                                 <li><i class="fas fa-building"></i><span><strong>Instalación:</strong> el material de una instalación no se crea desde esa ventana. Se indica en <em>Nueva instalación</em> o con <em>Añadir material</em> en la ficha de la instalación.</span></li>
                                 <li><i class="fas fa-clipboard-list"></i><span><strong>Lista de salidas:</strong> fecha, tipo, destinatario, cliente y materiales. Acciones: Ver, Modificar, Copiar y, solo para admin, <em>Eliminar</em> (con confirmación). La búsqueda es una barra: pulse Buscar, Tipo, Destinatario, Material, Desde o Hasta, elija en el panel y confirme con el botón rojo. Al pie, a la derecha de la paginación, se elige 50, 100, 200 o 500 filas. Imprimir y Excel exportan la página actual.</span></li>
                                 <li><i class="fas fa-file-invoice"></i><span><strong>Nota de entrega:</strong> <em>Ver</em> abre la salida como una nota de entrega en A5: fecha de registro, tipo de salida, destinatario en dos líneas y dos columnas (nombre y teléfono, dirección y barrio), 13 líneas de material (en blanco si hay menos) y tres firmas. La columna <em>Cantidad</em> está centrada y muestra el valor con dos decimales (por ejemplo 1,00). Quien recibe el material aparece en <em>Recibido por</em>. Si quien registró la salida tiene una firma PNG, aparece en <em>Autorizado por</em>. <em>Entregado por</em> y <em>Recibido por</em> se firman a mano. <em>Imprimir</em> coloca una hoja A5 horizontal en la parte superior de un A4 vertical, con una línea de corte y unas tijeras en el centro del papel. La hoja impresa conserva los mismos colores que la vista previa: logo, cabecera de la tabla, distintivos de tipo y de estado.</span></li>
+                                <li><i class="fas fa-file-alt"></i><span><strong>Solicitud ALM-01:</strong> desde la nota de entrega de una salida, el botón <em>Solicitud ALM-01</em> abre el formulario de solicitud de materiales para Administración, en A4 vertical y rellenado con los datos de la salida. El departamento corresponde a la categoría y la agencia del destinatario, y la finalidad al tipo de salida y al cliente. Quien registró la salida figura como <em>Responsable solicitante</em>; el destinatario figura en <em>Solicitado por</em>, con su firma PNG si la tiene. Para cambiar un dato, modifique la salida. El <em>N.º de solicitud</em> y el bloque de autorización quedan en blanco para rellenarlos a mano. <em>Imprimir</em> permite imprimirlo o guardarlo en PDF.</span></li>
                                 <li><i class="fas fa-chart-bar"></i><span><strong>Informe de salidas:</strong> elija fechas, tipo de salida, destinatario y material, luego <em>Generar</em>. Puede exportar el resultado en Excel.</span></li>
                                 <li><i class="fas fa-id-card"></i><span><strong>Ficha de materiales:</strong> desde <em>Usuarios</em>, en una cuenta Técnico el botón <em>Ficha</em> muestra el material asignado. En Atención al cliente, <em>Materiales</em> abre la misma ficha; <em>Ficha</em> sigue mostrando los retrasos. Una salida de instalación sigue asignada a un técnico.</span></li>
                             </ul>
@@ -440,7 +441,7 @@
                         <div class="aide-section-body">
                             <ul class="aide-list">
                                 <li><i class="fas fa-camera"></i><span><strong>Avatar:</strong> en <em>Perfil</em> (barra lateral o menú de usuario) suba una foto JPG, PNG o WEBP. Pulse la foto para verla en grande.</span></li>
-                                <li><i class="fas fa-signature"></i><span><strong>Firma:</strong> en <em>Perfil</em>, suba un PNG con fondo transparente (máx. 2 MB). Esa imagen aparece en <em>Autorizado por</em> de las notas de entrega que usted registre. Puede sustituirla o eliminarla.</span></li>
+                                <li><i class="fas fa-signature"></i><span><strong>Firma:</strong> en <em>Perfil</em>, suba un PNG con fondo transparente (máx. 2 MB). Esa imagen aparece en <em>Autorizado por</em> de las notas de entrega que usted registre y en <em>Solicitado por</em> de las solicitudes ALM-01 en las que usted es el destinatario. Puede sustituirla o eliminarla.</span></li>
                                 <li><i class="fas fa-key"></i><span><strong>Cambiar contraseña:</strong> misma página, sección <em>Cambiar contraseña</em>. El nombre y el teléfono de la cuenta los gestiona un administrador en <em>Usuarios</em>.</span></li>
                                 <li><i class="fas fa-clock"></i><span><strong>Sesión:</strong> si permanece inactivo, aparece el aviso <em>Sesión a punto de expirar</em>. Puede pulsar <em>Seguir conectado</em> o <em>Cerrar sesión</em>.</span></li>
                             </ul>
@@ -534,10 +535,25 @@
                                     </h3>
                                     <div id="faq-firma" class="accordion-collapse collapse" data-bs-parent="#aide-faq-accordion">
                                         <div class="accordion-body">
-                                            Abra <em>Perfil</em> y, en <strong>Firma</strong>, suba un archivo PNG con fondo transparente (máx. 2 MB). La imagen se muestra en <em>Autorizado por</em> de las salidas e instalaciones que usted registre. El SuperAdmin también puede cargarla desde <em>Usuarios</em> → <em>Editar</em>.
+                                            Abra <em>Perfil</em> y, en <strong>Firma</strong>, suba un archivo PNG con fondo transparente (máx. 2 MB). La imagen se muestra en <em>Autorizado por</em> de las salidas e instalaciones que usted registre, y en <em>Solicitado por</em> de las solicitudes ALM-01 en las que usted es el destinatario. El SuperAdmin también puede cargarla desde <em>Usuarios</em> → <em>Editar</em>.
                                         </div>
                                     </div>
                                 </div>
+
+                                {% if current_user.is_authenticated and current_user.is_admin() %}
+                                <div class="accordion-item aide-faq-item" data-aide-keywords="solicitud alm-01 formulario administracion materiales salida imprimir pdf">
+                                    <h3 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq-alm01">
+                                            <i class="fas fa-circle-question me-2"></i>¿Cómo imprimo la solicitud de materiales ALM-01?
+                                        </button>
+                                    </h3>
+                                    <div id="faq-alm01" class="accordion-collapse collapse" data-bs-parent="#aide-faq-accordion">
+                                        <div class="accordion-body">
+                                            Abra <em>Materiales</em> → <em>Salidas de material</em> y pulse <em>Ver</em> en la salida. Pulse <strong>Solicitud ALM-01</strong> y luego <strong>Imprimir</strong>. El formulario se rellena con los datos de la salida; Administración completa a mano la autorización.
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
 
                                 <div class="accordion-item aide-faq-item" data-aide-keywords="cambiar contraseña perfil seguridad">
                                     <h3 class="accordion-header">

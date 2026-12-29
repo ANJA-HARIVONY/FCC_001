@@ -52,7 +52,7 @@ def setup_database_config():
             DB_PORT = int(os.environ.get('DB_PORT', '3306'))
             DB_NAME = os.environ.get('DB_NAME', 'fcc_001_db')
             DB_USER = os.environ.get('DB_USER', 'root')
-            DB_PASSWORD = os.environ.get('DB_PASSWORD', 'toor')
+            DB_PASSWORD = os.environ.get('DB_PASSWORD', '')
 
             # On ne logge pas le port ni le nom complet de la base pour limiter
             # l'utilite de ces logs en cas de fuite (audit M5).
@@ -2055,7 +2055,12 @@ def ensure_ciudad_agencia_seed():
 
 
 def ensure_default_admin_operateur():
-    """Crée un unique opérateur admin si la table est vide (identifiant/mot de passe admin)."""
+    """Crée un unique superadmin si la table est vide.
+
+    En production, DEFAULT_ADMIN_PASSWORD est obligatoire, distinct de
+    « admin », et d'au moins 12 caractères. En développement, le repli
+    local reste « admin » uniquement si la variable est absente.
+    """
     if Operateur.query.count() > 0:
         return
     ensure_ciudad_agencia_seed()
@@ -2065,7 +2070,15 @@ def ensure_default_admin_operateur():
         logger.warning('Impossible de creer l\'operateur par defaut: ciudad/agencia manquantes')
         return
     username = (os.environ.get('DEFAULT_ADMIN_USER') or 'admin').strip() or 'admin'
-    password = os.environ.get('DEFAULT_ADMIN_PASSWORD') or 'admin'
+    password = (os.environ.get('DEFAULT_ADMIN_PASSWORD') or '').strip()
+    if config_name == 'production':
+        if not password or password.lower() == 'admin' or len(password) < 12:
+            raise RuntimeError(
+                "DEFAULT_ADMIN_PASSWORD obligatorio en produccion "
+                "(minimo 12 caracteres, distinto de 'admin')."
+            )
+    elif not password:
+        password = 'admin'
     db.session.add(Operateur(
         nom=username,
         telephone=username,
@@ -2754,7 +2767,8 @@ def audit_log_export_txt():
 def set_language(language=None):
     if language in app.config['LANGUAGES']:
         session['language'] = language
-    return redirect(request.referrer or url_for('dashboard'))
+    dest = _safe_redirect_target(request.referrer) or url_for('dashboard')
+    return redirect(dest)
 
 # Routes principales
 def _dashboard_scope_from_request():

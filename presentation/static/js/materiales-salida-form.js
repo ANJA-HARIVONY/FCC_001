@@ -35,6 +35,15 @@
         return clientsData;
     }
 
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function searchItems(data, query, fields) {
         if (!query || query.length < 2) return [];
         const term = query.toLowerCase();
@@ -191,11 +200,11 @@
             ['nom', 'telephone', 'agencia', 'ciudad', 'categoria_label'],
             item => {
                 const cat = destinatarioAmplio && item.categoria_label
-                    ? ` <span class="badge bg-light text-dark border ms-1">${item.categoria_label}</span>`
+                    ? ` <span class="badge bg-light text-dark border ms-1">${escapeHtml(item.categoria_label)}</span>`
                     : '';
-                return `<a href="#" class="dropdown-item" data-id="${item.id}">
-                <strong>${item.nom}</strong>${cat}<br>
-                <small class="text-muted"><i class="fas fa-phone me-1"></i>${item.telephone} — ${item.agencia}</small>
+                return `<a href="#" class="dropdown-item" data-id="${Number(item.id)}">
+                <strong>${escapeHtml(item.nom)}</strong>${cat}<br>
+                <small class="text-muted"><i class="fas fa-phone me-1"></i>${escapeHtml(item.telephone)} — ${escapeHtml(item.agencia)}</small>
             </a>`;
             },
             item => (destinatarioAmplio && item.categoria_label
@@ -212,9 +221,9 @@
                 const badge = item.categoria === 'corporativo'
                     ? '<span class="badge bg-primary ms-1">Corporativo</span>'
                     : '<span class="badge bg-secondary ms-1">Particular</span>';
-                return `<a href="#" class="dropdown-item" data-id="${item.id}">
-                    <strong>${item.nom}</strong>${badge}<br>
-                    <small class="text-muted">${item.telephone} — ${item.ville}</small>
+                return `<a href="#" class="dropdown-item" data-id="${Number(item.id)}">
+                    <strong>${escapeHtml(item.nom)}</strong>${badge}<br>
+                    <small class="text-muted">${escapeHtml(item.telephone)} — ${escapeHtml(item.ville)}</small>
                 </a>`;
             },
             item => item.nom,

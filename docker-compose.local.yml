@@ -3,9 +3,17 @@
 # Usage : docker compose -f docker-compose.yml -f docker-compose.local.yml up -d
 # =============================================================================
 services:
+  mariadb:
+    ports:
+      - "127.0.0.1:${DB_PORT_EXTERNAL:-3307}:3306"
+  phpmyadmin:
+    profiles: !reset []
+    ports:
+      - "127.0.0.1:${PHPMYADMIN_PORT:-8081}:80"
   app:
     environment:
       FLASK_ENV: development
       SESSION_COOKIE_SECURE: "false"
       LOG_LEVEL: DEBUG
       INIT_SAMPLE_DATA: "false"
+      DEFAULT_ADMIN_PASSWORD: ${DEFAULT_ADMIN_PASSWORD:-admin}

@@ -5,6 +5,7 @@
 import os
 import unittest
 from datetime import date
+from types import SimpleNamespace
 
 os.environ['FLASK_ENV'] = 'testing'
 os.environ['WTF_CSRF_ENABLED'] = 'false'
@@ -12,7 +13,7 @@ os.environ['WTF_CSRF_ENABLED'] = 'false'
 from flask_login import login_user  # noqa: E402
 from werkzeug.security import generate_password_hash  # noqa: E402
 
-from werkzeug.exceptions import Forbidden  # noqa: E402
+from werkzeug.exceptions import Forbidden, NotFound  # noqa: E402
 
 from werkzeug.datastructures import MultiDict  # noqa: E402
 
@@ -31,6 +32,7 @@ from core.app import (  # noqa: E402
 from core.services.materiales_service import (  # noqa: E402
     MaterialesValidationError,
     _validate_tecnico,
+    build_solicitud_alm01,
     create_salida,
 )
 
@@ -279,6 +281,85 @@ class MaterialesSalidasPaginationTests(unittest.TestCase):
             login_user(self.tecnico)
             with self.assertRaises(Forbidden):
                 self.app.view_functions['materiales_salida_supprimer'](salida_id=salida.id)
+
+    def _solicitud(self, salida_id, user=None):
+        with self.app.test_request_context(f'/materiales/salidas/{salida_id}/solicitud'):
+            login_user(user or self.admin)
+            return self.app.view_functions['materiales_salida_solicitud'](salida_id=salida_id)
+
+    def test_solicitud_alm01_prerrellenada(self):
+        salida = create_salida(self._salida_form(
+            fecha='2026-12-29',
+            id_tecnico=str(self.tecnico.id),
+            id_client=str(self.client.id),
+            tipo_salida='incidencia',
+            observaciones='Cambio <b>urgente</b>',
+            **{'material_id[]': str(self.material.id), 'cantidad[]': '3'},
+        ), self.admin)
+        self.tecnico.firma_url = '/uploads/firmas/firma_destinatario.png'
+        self.admin.firma_url = '/uploads/firmas/firma_autor.png'
+        db.session.commit()
+        try:
+            html = self._solicitud(salida.id)
+        finally:
+            self.tecnico.firma_url = None
+            self.admin.firma_url = None
+            db.session.commit()
+
+        self.assertIn('data-alm="numero">&nbsp;<', html)
+        self.assertIn('data-alm="fecha">29 / 12 / 2026<', html)
+        self.assertIn(f'data-alm="departamento">Departamento técnico – {self.tecnico.agencia.nombre}<', html)
+        self.assertIn('data-alm="responsable">admin_salidas<', html)
+        self.assertIn('data-alm="finalidad">Incidencia – Cliente Salidas<', html)
+        self.assertIn('<td>Cable test salida</td>', html)
+        self.assertIn('<td class="alm-doc__qty">3</td>', html)
+        self.assertIn('Cambio &lt;b&gt;urgente&lt;/b&gt;', html)
+        self.assertIn('data-alm="solicitante">Tecnico Salidas<', html)
+        self.assertIn('firma_destinatario.png', html)
+        self.assertNotIn('firma_autor.png', html)
+        self.assertIn('Aprobado parcialmente', html)
+
+        with self.app.test_request_context(f'/materiales/salidas/{salida.id}'):
+            login_user(self.admin)
+            detalle = self.app.view_functions['materiales_salida_detalle'](salida_id=salida.id)
+        self.assertIn(f'/materiales/salidas/{salida.id}/solicitud', detalle)
+
+    def test_solicitud_alm01_otros_tipos(self):
+        interna = MaterialSalida(
+            fecha=date.today(), id_tecnico=self.ac.id, estado='registrada',
+            id_operateur_registro=self.admin.id, tipo_salida='uso_interno',
+        )
+        db.session.add(interna)
+        db.session.commit()
+        datos = build_solicitud_alm01(interna)
+        self.assertTrue(datos['departamento'].startswith('Atención al cliente'))
+        self.assertEqual(datos['finalidad'], 'Uso interno')
+        self.assertNotIn('alm-doc__sign-img', self._solicitud(interna.id))
+
+        instalacion = SimpleNamespace(
+            id=1, fecha=date.today(), tipo_salida='instalacion', id_instalacion=12,
+            client=self.client, tecnico=self.tecnico, registrado_por=self.admin,
+            lineas=[], observaciones=None,
+        )
+        self.assertEqual(
+            build_solicitud_alm01(instalacion)['finalidad'],
+            'Instalación #12 – Cliente Salidas',
+        )
+
+    def test_solicitud_alm01_respeta_permisos(self):
+        salida = MaterialSalida.query.first()
+        with self.assertRaises(Forbidden):
+            self._solicitud(salida.id, self.tecnico)
+        otra = Agencia.query.filter(Agencia.id != self.admin.id_agencia).first()
+        ajeno = Operateur(
+            nom='admin_ajeno', telephone='240300009', email='ajeno@example.com',
+            mot_de_passe_hash='x', id_ciudad=otra.id_ciudad, id_agencia=otra.id,
+            role='admin', actif=True,
+        )
+        db.session.add(ajeno)
+        db.session.commit()
+        with self.assertRaises(NotFound):
+            self._solicitud(salida.id, ajeno)
 
 
 if __name__ == '__main__':

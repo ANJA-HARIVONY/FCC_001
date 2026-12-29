@@ -490,6 +490,14 @@ document.addEventListener('DOMContentLoaded', function () {
 const CLIENT_ID = {{ incident.client.id }};
 const INCIDENT_ID = {{ incident.id }};
 const VERIFICAR_URL = "{{ url_for('verificar_cliente', id=incident.client.id) }}";
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 function renderCard(data, type) {
     const r = data;
     const isSuccess = r.success;
@@ -545,19 +553,19 @@ function renderCard(data, type) {
                 <div class="row text-center g-1">
                     <div class="col-4">
                         <div class="p-2 bg-light rounded">
-                            <h6 class="text-info mb-0" style="font-size: 0.9rem;">${r.min_time}</h6>
+                            <h6 class="text-info mb-0" style="font-size: 0.9rem;">${escapeHtml(r.min_time)}</h6>
                             <small class="text-muted" style="font-size: 0.7rem;">Min (ms)</small>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="p-2 bg-primary text-white rounded">
-                            <h6 class="mb-0" style="font-size: 0.9rem;">${r.avg_time}</h6>
+                            <h6 class="mb-0" style="font-size: 0.9rem;">${escapeHtml(r.avg_time)}</h6>
                             <small style="font-size: 0.7rem;">Promedio (ms)</small>
                         </div>
                     </div>
                     <div class="col-4">
                         <div class="p-2 bg-light rounded">
-                            <h6 class="text-warning mb-0" style="font-size: 0.9rem;">${r.max_time}</h6>
+                            <h6 class="text-warning mb-0" style="font-size: 0.9rem;">${escapeHtml(r.max_time)}</h6>
                             <small class="text-muted" style="font-size: 0.7rem;">Max (ms)</small>
                         </div>
                     </div>
@@ -565,14 +573,14 @@ function renderCard(data, type) {
             </div>
         `;
     } else {
-        statsHtml = `<div class="alert alert-danger py-2"><small><i class="fas fa-exclamation-triangle"></i> <strong>Error:</strong> ${r.error}</small></div>`;
+        statsHtml = `<div class="alert alert-danger py-2"><small><i class="fas fa-exclamation-triangle"></i> <strong>Error:</strong> ${escapeHtml(r.error)}</small></div>`;
     }
     
     return `
         <div class="card shadow h-100 ${borderClass}" style="border-width: 2px;">
             <div class="card-header ${headerClass} text-white text-center py-2">
                 <h6 class="mb-0"><i class="fas fa-${type === 'antena' ? 'broadcast-tower' : 'router'}"></i> ${type === 'antena' ? 'ANTENA' : 'ROUTER'}</h6>
-                <small><code class="text-white" style="font-size: 0.8rem;">${r.ip || 'No configurada'}</code></small>
+                <small><code class="text-white" style="font-size: 0.8rem;">${escapeHtml(r.ip || 'No configurada')}</code></small>
             </div>
             <div class="card-body py-2 px-3">
                 <div class="text-center mb-2 py-1">
@@ -647,9 +655,9 @@ function verificarCliente() {
                 <div class="card shadow mb-3">
                     <div class="card-body py-2">
                         <div class="row">
-                            <div class="col-md-4"><strong><i class="fas fa-user"></i> Nombre:</strong> ${data.client.nom}</div>
-                            <div class="col-md-4"><strong><i class="fas fa-map-marker-alt"></i> Dirección:</strong> ${data.client.adresse || 'N/A'}</div>
-                            <div class="col-md-4"><strong><i class="fas fa-city"></i> Barrio:</strong> ${data.client.ville || 'N/A'}</div>
+                            <div class="col-md-4"><strong><i class="fas fa-user"></i> Nombre:</strong> ${escapeHtml(data.client.nom)}</div>
+                            <div class="col-md-4"><strong><i class="fas fa-map-marker-alt"></i> Dirección:</strong> ${escapeHtml(data.client.adresse || 'N/A')}</div>
+                            <div class="col-md-4"><strong><i class="fas fa-city"></i> Barrio:</strong> ${escapeHtml(data.client.ville || 'N/A')}</div>
                         </div>
                     </div>
                 </div>

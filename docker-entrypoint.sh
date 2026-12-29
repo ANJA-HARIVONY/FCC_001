@@ -164,7 +164,7 @@ with app.app_context():
         # Référentiel ville/agence + un seul opérateur admin (pas de clients/incidents)
         ensure_ciudad_agencia_seed()
         ensure_default_admin_operateur()
-        print(f'Opérateurs: {Operateur.query.count()} (compte par défaut admin/admin si base neuve)')
+        print(f'Opérateurs: {Operateur.query.count()}')
 
         init_sample = os.environ.get('INIT_SAMPLE_DATA', 'false').lower() == 'true'
         if init_sample and Client.query.count() == 0:

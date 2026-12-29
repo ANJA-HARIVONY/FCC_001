@@ -119,6 +119,15 @@ let clientsData = [];
 let selectedClientId = null;
 let clientSearchTimer = null;
 
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 async function searchClients(query) {
     const term = (query || '').trim();
     if (term.length < 2) {
@@ -145,17 +154,17 @@ function displaySearchResults(results) {
                 ? '<span class="badge bg-primary ms-1">Corporativo</span>'
                 : '<span class="badge bg-secondary ms-1">Particular</span>';
             return `
-            <a href="#" class="dropdown-item" onclick="selectClient(${client.id}, event)">
+            <a href="#" class="dropdown-item" onclick="selectClient(${Number(client.id)}, event)">
                 <div class="d-flex justify-content-between align-items-start">
                     <div>
-                        <strong>${client.nom}</strong>${catBadge}
+                        <strong>${escapeHtml(client.nom)}</strong>${catBadge}
                         <br>
                         <small class="text-muted">
-                            <i class="fas fa-phone me-1"></i>${client.telephone}
-                            <i class="fas fa-map-marker-alt ms-2 me-1"></i>${client.ville}
+                            <i class="fas fa-phone me-1"></i>${escapeHtml(client.telephone)}
+                            <i class="fas fa-map-marker-alt ms-2 me-1"></i>${escapeHtml(client.ville)}
                         </small>
                     </div>
-                    <small class="text-primary">#${client.id}</small>
+                    <small class="text-primary">#${Number(client.id)}</small>
                 </div>
             </a>`;
         }).join('');
@@ -183,9 +192,9 @@ function selectClient(clientId, event) {
     const catLabel = client.categoria === 'corporativo' ? 'Corporativo' : 'Particular';
     const catClass = client.categoria === 'corporativo' ? 'bg-primary' : 'bg-secondary';
     document.getElementById('selected_client_info').innerHTML = `
-        <strong>${client.nom}</strong>
-        <span class="badge ${catClass} ms-1">${catLabel}</span> - ${client.ville}
-        <br><small class="text-muted">${client.telephone} | ${client.adresse}</small>
+        <strong>${escapeHtml(client.nom)}</strong>
+        <span class="badge ${catClass} ms-1">${catLabel}</span> - ${escapeHtml(client.ville)}
+        <br><small class="text-muted">${escapeHtml(client.telephone)} | ${escapeHtml(client.adresse)}</small>
     `;
     
     // Afficher la zone de confirmation et masquer le dropdown

@@ -557,6 +557,46 @@ def salida_resumen_lineas(salida):
     return ', '.join(parts) if parts else '—'
 
 
+def build_solicitud_alm01(salida):
+    """Datos prerrellenados del formulario ALM-01 (Solicitud de materiales)."""
+    from core.app import categoria_operateur_label
+
+    destinatario = salida.tecnico
+    departamento = ''
+    if destinatario:
+        if destinatario.categoria == 'tecnico':
+            departamento = 'Departamento técnico'
+        else:
+            departamento = categoria_operateur_label(destinatario.categoria)
+        if destinatario.agencia and destinatario.agencia.nombre:
+            departamento = f'{departamento} – {destinatario.agencia.nombre}'
+
+    finalidad = SALIDA_TIPO_LABELS.get(salida.tipo_salida, salida.tipo_salida or '')
+    if salida.tipo_salida == 'instalacion' and salida.id_instalacion:
+        finalidad = f'{finalidad} #{salida.id_instalacion}'
+    if salida.client and salida.client.nom:
+        finalidad = f'{finalidad} – {salida.client.nom}'
+
+    lineas = []
+    for linea in salida.lineas:
+        material = linea.material
+        descripcion = material.nombre if material else '—'
+        if material and material.modelo:
+            descripcion = f'{descripcion} ({material.modelo})'
+        lineas.append({'descripcion': descripcion, 'cantidad': linea.cantidad})
+
+    return {
+        'fecha': salida.fecha,
+        'departamento': departamento,
+        'responsable': salida.registrado_por.nom if salida.registrado_por else '',
+        'finalidad': finalidad,
+        'lineas': lineas,
+        'observaciones': (salida.observaciones or '').strip(),
+        'solicitante': destinatario.nom if destinatario else '',
+        'firma_src': destinatario.firma_src if destinatario else None,
+    }
+
+
 def get_client_material_rows(client_id, agencia_id=None, ciudad_id=None):
     from core.app import MaterialSalida, MaterialSalidaLinea, Operateur
 

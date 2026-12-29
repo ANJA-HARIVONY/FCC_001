@@ -1756,7 +1756,7 @@ function updateClientsRecurrents(clients) {
                         ${clientNameCellHtml(client.nom, `/clients/${client.id}/fiche`, client.adresse)}
                     </td>
                     <td><a href="${incidentListHref({ search: client.nom })}" class="badge badge-rank-${i + 1} text-decoration-none" data-incident-search="${escapeHtml(client.nom)}" title="${escapeHtml(verIncidenciasLabel)}">${escapeHtml(client.incidents)}</a></td>
-                    <td>${client.intitule || ''}</td>
+                    <td>${escapeHtml(client.intitule || '')}</td>
                 </tr>
             `).join('');
         } else {

@@ -5215,3 +5215,354 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
         border: 0 !important;
     }
 }
+
+/* Formulario ALM-01 — Solicitud de materiales, A4 vertical */
+.alm-doc {
+    --alm-red: #c8202a;
+    position: relative;
+    isolation: isolate;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 210mm;
+    max-width: 100%;
+    min-height: 297mm;
+    margin: 0 auto;
+    padding: 12mm 14mm 10mm;
+    overflow: hidden;
+    background: #fff;
+    color: #1a1a1a;
+    box-shadow: var(--ui-shadow-sm);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 10pt;
+    line-height: 1.3;
+}
+
+.alm-doc__mark {
+    position: absolute;
+    z-index: -1;
+    left: 6mm;
+    bottom: 8mm;
+    width: 52mm;
+    height: auto;
+    color: #f9dcd6;
+    pointer-events: none;
+}
+
+.alm-doc__body {
+    flex: 1 0 auto;
+    padding: 0 4mm 5mm 10mm;
+}
+
+.alm-doc__brand {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    margin: 0 0 5mm -4mm;
+}
+
+.alm-doc__logo {
+    display: block;
+    height: 11mm;
+    width: auto;
+}
+
+.alm-doc__tagline {
+    margin-top: 1mm;
+    color: var(--alm-red);
+    font-size: 7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.alm-doc__head {
+    display: grid;
+    gap: 1.5mm;
+    margin-bottom: 3mm;
+    text-align: center;
+}
+
+.alm-doc__head,
+.alm-doc__title {
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.alm-doc__title {
+    margin-bottom: 1.5mm;
+}
+
+.alm-doc__fields {
+    margin: 2.5mm 0 0 8mm;
+}
+
+.alm-doc__field {
+    display: flex;
+    align-items: baseline;
+    gap: 2mm;
+    margin-bottom: 2mm;
+}
+
+.alm-doc__field > span:first-child {
+    flex: 0 0 auto;
+}
+
+.alm-doc__value {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 1.3em;
+    padding: 0 1.5mm;
+    border-bottom: 1px solid #1a1a1a;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.alm-doc__value--short {
+    flex: 0 0 auto;
+    min-width: 32mm;
+}
+
+.alm-doc__field--notes {
+    min-height: 10mm;
+    margin-bottom: 3mm;
+}
+
+.alm-doc__notes {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.alm-doc__table {
+    width: 100%;
+    margin: 3.5mm 0 3mm;
+    border-collapse: collapse;
+    color: #1a1a1a;
+}
+
+.alm-doc__table th,
+.alm-doc__table td {
+    padding: 0.8mm 1.3mm;
+    border: 1px solid #555;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.alm-doc__table th {
+    background: rgba(200, 32, 42, 0.1);
+    font-weight: 700;
+}
+
+.alm-doc__table .alm-doc__qty {
+    width: 40mm;
+    text-align: center;
+}
+
+.alm-doc__field--sign {
+    align-items: flex-end;
+}
+
+.alm-doc__field--sign > span:first-child {
+    border-bottom: 1px solid transparent;
+}
+
+.alm-doc__field--sign .alm-doc__value {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 6mm;
+    min-height: 11mm;
+}
+
+.alm-doc__sign-img {
+    display: block;
+    max-width: 45mm;
+    max-height: 13mm;
+    object-fit: contain;
+}
+
+.alm-doc__auth {
+    margin: 4mm 0 2.5mm;
+}
+
+.alm-doc__options {
+    display: grid;
+    gap: 1.8mm;
+    margin: 0 0 3mm 16mm;
+}
+
+.alm-doc__box {
+    display: inline-block;
+    width: 3mm;
+    height: 3mm;
+    margin-right: 1.5mm;
+    border: 1px solid #1a1a1a;
+    vertical-align: -0.3mm;
+}
+
+.alm-doc__auth-sign {
+    margin-top: 9mm;
+}
+
+.alm-doc__auth-sign .alm-doc__field:last-child {
+    margin-bottom: 0;
+}
+
+.alm-doc__foot {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-start;
+    gap: 1mm;
+    color: #4a4a4a;
+    font-size: 6.5pt;
+    line-height: 1.3;
+}
+
+.alm-doc__foot-icon {
+    flex: 0 0 auto;
+    width: 11mm;
+    height: auto;
+}
+
+.alm-doc__foot-cols {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: 1.3fr 1fr 1fr 0.95fr auto;
+    margin-top: 4.5mm;
+    padding-top: 2mm;
+    border-top: 2mm solid var(--alm-red);
+}
+
+.alm-doc__foot-col {
+    padding: 0 2mm;
+    border-left: 1px solid #bbb;
+}
+
+.alm-doc__foot-col:first-child {
+    border-left: 0;
+}
+
+.alm-doc__foot-title {
+    margin-bottom: 1mm;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.alm-doc__foot ul {
+    margin: 0;
+    padding-left: 2.5mm;
+}
+
+.alm-doc__foot i {
+    margin-right: 0.8mm;
+}
+
+.alm-doc__foot-col--contact {
+    white-space: nowrap;
+}
+
+.alm-doc__web {
+    margin-top: 0.8mm;
+    color: var(--alm-red);
+    font-size: 8pt;
+    font-weight: 700;
+}
+
+@media screen and (max-width: 767.98px) {
+    .alm-doc {
+        min-height: 0;
+        padding: 1.25rem;
+    }
+
+    .alm-doc__body,
+    .alm-doc__fields {
+        margin: 0;
+        padding: 0;
+    }
+
+    .alm-doc__body {
+        padding-bottom: 1.5rem;
+    }
+
+    .alm-doc__brand {
+        margin-left: 0;
+    }
+
+    .alm-doc__logo {
+        max-width: 100%;
+        height: auto;
+        width: 220px;
+    }
+
+    .alm-doc__field {
+        flex-wrap: wrap;
+    }
+
+    .alm-doc__field > span:first-child {
+        flex: 0 1 auto;
+    }
+
+    .alm-doc__table .alm-doc__qty {
+        width: 26mm;
+    }
+
+    .alm-doc__options {
+        margin-left: 4mm;
+    }
+
+    .alm-doc__foot-cols {
+        grid-template-columns: 1fr 1fr;
+        row-gap: 3mm;
+    }
+
+    .alm-doc__foot-col--contact {
+        white-space: normal;
+    }
+}
+
+@media print {
+    html[data-sidebar-theme]:has(.alm-doc) {
+        color-scheme: light;
+        background: #fff !important;
+    }
+
+    body.app-layout-v2 .app-main__content.page-enter:has(.alm-doc) {
+        animation: none;
+    }
+
+    .alm-doc,
+    .alm-doc * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .alm-doc {
+        width: auto;
+        max-width: none;
+        min-height: 268mm;
+        padding: 0;
+        background: #fff !important;
+        color: #1a1a1a !important;
+        box-shadow: none;
+    }
+
+    .alm-doc__mark {
+        left: 0;
+        bottom: 0;
+    }
+
+    .alm-doc__table thead {
+        display: table-header-group;
+    }
+
+    .alm-doc__table tr,
+    .alm-doc__field:not(.alm-doc__field--notes),
+    .alm-doc__signs,
+    .alm-doc__foot {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}

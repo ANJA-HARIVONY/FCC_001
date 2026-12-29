@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-21 15:05+0100\n"
+"POT-Creation-Date: 2026-12-29 12:59+0100\n"
 "PO-Revision-Date: 2025-05-25 21:36+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: es\n"
@@ -26,187 +26,187 @@ msgstr ""
 msgid "cliente desconocido"
 msgstr ""
 
-#: core/app.py:2174
+#: core/app.py:2187
 msgid ""
 "Su sesión ha expirado (duración máxima alcanzada). Vuelva a iniciar "
 "sesión."
 msgstr ""
 
-#: core/app.py:2182
+#: core/app.py:2195
 msgid "Ha sido desconectado tras 30 minutos de inactividad."
 msgstr ""
 
-#: core/app.py:2225
+#: core/app.py:2238
 msgid "Introduzca correo o teléfono y contraseña."
 msgstr ""
 
-#: core/app.py:2229
+#: core/app.py:2242
 msgid "Credenciales incorrectas o cuenta desactivada."
 msgstr ""
 
-#: core/app.py:2231
+#: core/app.py:2244
 msgid "Cuenta desactivada."
 msgstr ""
 
-#: core/app.py:2233
+#: core/app.py:2246
 msgid "Su cuenta no tiene contraseña asignada; contacte al administrador."
 msgstr ""
 
-#: core/app.py:2246
+#: core/app.py:2259
 msgid "Credenciales incorrectas."
 msgstr ""
 
-#: core/app.py:2276
+#: core/app.py:2289
 msgid "Las contraseñas no coinciden."
 msgstr ""
 
-#: core/app.py:2278
+#: core/app.py:2291
 msgid "La contraseña debe tener al menos 6 caracteres."
 msgstr ""
 
-#: core/app.py:2283
+#: core/app.py:2296
 msgid "Contraseña actualizada."
 msgstr ""
 
-#: core/app.py:2406 core/app.py:2454
+#: core/app.py:2419 core/app.py:2467
 msgid "Nombre, teléfono, ciudad y agencia son obligatorios."
 msgstr ""
 
-#: core/app.py:2408
+#: core/app.py:2421
 msgid "La contraseña es obligatoria para un nuevo usuario."
 msgstr ""
 
-#: core/app.py:2412 core/app.py:2458
+#: core/app.py:2425 core/app.py:2471
 msgid "La agencia no pertenece a la ciudad seleccionada."
 msgstr ""
 
-#: core/app.py:2414 core/app.py:2462
+#: core/app.py:2427 core/app.py:2475
 msgid "Ya existe un usuario con este correo."
 msgstr ""
 
-#: core/app.py:2416 core/app.py:2466
+#: core/app.py:2429 core/app.py:2479
 msgid "Ya existe un usuario con este teléfono."
 msgstr ""
 
-#: core/app.py:2433
+#: core/app.py:2446
 msgid "Usuario creado."
 msgstr ""
 
-#: core/app.py:2482
+#: core/app.py:2495
 msgid "Usuario actualizado."
 msgstr ""
 
-#: core/app.py:2493
+#: core/app.py:2506
 msgid "No puede desactivar su propia cuenta."
 msgstr ""
 
-#: core/app.py:2499
+#: core/app.py:2512
 msgid "Estado del usuario actualizado."
 msgstr ""
 
-#: core/app.py:2515
+#: core/app.py:2528
 msgid "Seleccione un archivo."
 msgstr ""
 
-#: core/app.py:2518
+#: core/app.py:2531
 msgid "Formato no válido (JPG, PNG, WEBP)."
 msgstr ""
 
-#: core/app.py:2522 core/app.py:2610
+#: core/app.py:2535 core/app.py:2623
 msgid "Archivo demasiado grande (máx. 2 MB)."
 msgstr ""
 
-#: core/app.py:2534
+#: core/app.py:2547
 msgid "Avatar actualizado."
 msgstr ""
 
-#: core/app.py:2602
+#: core/app.py:2615
 msgid "Seleccione un archivo PNG."
 msgstr "Seleccione un archivo PNG."
 
-#: core/app.py:2606 core/app.py:2613
+#: core/app.py:2619 core/app.py:2626
 msgid "Formato no válido. Use un PNG con fondo transparente."
 msgstr "Formato no válido. Use un PNG con fondo transparente."
 
-#: core/app.py:2622
+#: core/app.py:2635
 msgid "Firma actualizada."
 msgstr "Firma actualizada."
 
-#: core/app.py:2644
+#: core/app.py:2657
 msgid "Firma eliminada."
 msgstr "Firma eliminada."
 
-#: core/app.py:2669
+#: core/app.py:2682
 msgid "Formato inválido para fecha inicio."
 msgstr ""
 
-#: core/app.py:2675
+#: core/app.py:2688
 msgid "Formato inválido para fecha fin."
 msgstr ""
 
-#: core/app.py:3118 core/app.py:3178
+#: core/app.py:3132 core/app.py:3192
 msgid "La ciudad es obligatoria."
 msgstr ""
 
-#: core/app.py:3147
+#: core/app.py:3161
 msgid "Cliente creado con éxito!"
 msgstr ""
 
-#: core/app.py:3204
+#: core/app.py:3218
 msgid "Cliente modificado con éxito!"
 msgstr ""
 
-#: core/app.py:3225
+#: core/app.py:3239
 msgid "Cliente eliminado con éxito!"
 msgstr ""
 
-#: core/app.py:3320
+#: core/app.py:3334
 msgid ""
 "Generación de PDF temporalmente desactivada. Utilice la impresión del "
 "navegador (Ctrl+P)."
 msgstr ""
 
-#: core/app.py:3530
+#: core/app.py:3544
 msgid "Operador creado con éxito!"
 msgstr ""
 
-#: core/app.py:3542
+#: core/app.py:3556
 msgid "Operador modificado con éxito!"
 msgstr ""
 
-#: core/app.py:3552
+#: core/app.py:3566
 msgid "Operador eliminado con éxito!"
 msgstr ""
 
-#: core/app.py:3642 core/app.py:3813
+#: core/app.py:3656 core/app.py:3827
 msgid "Solo puede registrar una incidencia de un cliente de su ciudad."
 msgstr "Solo puede registrar una incidencia de un cliente de su ciudad."
 
-#: core/app.py:3672
+#: core/app.py:3686
 msgid "Incidencia creada con éxito!"
 msgstr ""
 
-#: core/app.py:3746
+#: core/app.py:3760
 msgid "El comentario no puede estar vacío."
 msgstr ""
 
-#: core/app.py:3749
+#: core/app.py:3763
 msgid "El comentario no puede superar 1000 caracteres."
 msgstr ""
 
-#: core/app.py:3760
+#: core/app.py:3774
 msgid "Comentario publicado."
 msgstr ""
 
-#: core/app.py:3844
+#: core/app.py:3858
 msgid "Incidencia modificada con éxito!"
 msgstr ""
 
-#: core/app.py:3864
+#: core/app.py:3878
 msgid "Incidencia eliminada con éxito!"
 msgstr ""
 
-#: core/app.py:4066
+#: core/app.py:4080
 msgid "Utilisateur"
 msgstr ""
 
@@ -264,20 +264,20 @@ msgstr "Fotos de la instalación guardadas."
 msgid "Foto eliminada."
 msgstr "Foto eliminada."
 
-#: core/routes/materiales_routes.py:219
+#: core/routes/materiales_routes.py:220
 msgid "El material de una instalación se registra desde «Nueva instalación»."
 msgstr "El material de una instalación se registra desde «Nueva instalación»."
 
-#: core/routes/materiales_routes.py:250
+#: core/routes/materiales_routes.py:251
 #, python-format
 msgid "Añadir material a la instalación #%(id)s"
 msgstr "Añadir material a la instalación #%(id)s"
 
-#: core/routes/materiales_routes.py:252
+#: core/routes/materiales_routes.py:253
 msgid "Nueva salida de material"
 msgstr "Nueva salida de material"
 
-#: core/routes/materiales_routes.py:378
+#: core/routes/materiales_routes.py:396
 msgid "Salida eliminada."
 msgstr "Salida eliminada."
 
@@ -536,6 +536,7 @@ msgstr "Cliente"
 
 #: presentation/templates/dashboard.html:235
 #: presentation/templates/instalaciones/hub.html:173
+#: presentation/templates/materiales/salida_solicitud.html:20
 msgid "Materiales"
 msgstr "Materiales"
 
@@ -832,7 +833,7 @@ msgstr "fotos"
 #: presentation/templates/instalaciones/form.html:16
 #: presentation/templates/instalaciones/hub.html:3
 #: presentation/templates/instalaciones/hub.html:6
-#: presentation/templates/materiales/salida_detalle.html:352
+#: presentation/templates/materiales/salida_detalle.html:355
 #: presentation/templates/materiales/salida_form.html:19
 msgid "Instalaciones"
 msgstr "Instalaciones"
@@ -889,6 +890,7 @@ msgstr ""
 #: presentation/templates/instalaciones/form.html:9
 #: presentation/templates/instalaciones/traslado.html:9
 #: presentation/templates/materiales/salida_detalle.html:289
+#: presentation/templates/materiales/salida_solicitud.html:10
 msgid "Volver"
 msgstr "Volver"
 
@@ -1342,6 +1344,7 @@ msgid "Terminada el"
 msgstr "Terminada el"
 
 #: presentation/templates/materiales/salida_detalle.html:299
+#: presentation/templates/materiales/salida_solicitud.html:13
 msgid "Imprimir"
 msgstr "Imprimir"
 
@@ -1360,6 +1363,20 @@ msgstr "¿Reabrir la instalación?"
 #: presentation/templates/materiales/salida_detalle.html:317
 msgid "Reabrir"
 msgstr "Reabrir"
+
+#: presentation/templates/materiales/salida_detalle.html:344
+#: presentation/templates/materiales/salida_solicitud.html:3
+#: presentation/templates/materiales/salida_solicitud.html:5
+msgid "Solicitud ALM-01"
+msgstr "Solicitud ALM-01"
+
+#: presentation/templates/materiales/salida_solicitud.html:6
+msgid "Solicitud de materiales para Administración"
+msgstr "Solicitud de materiales para Administración"
+
+#: presentation/templates/materiales/salida_solicitud.html:21
+msgid "Salidas"
+msgstr "Salidas"
 
 #: presentation/templates/materiales/salidas.html:438
 msgid "El material de una instalación se registra desde"

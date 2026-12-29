@@ -39,6 +39,7 @@ from core.services.materiales_service import (
     clamp_list_per_page,
     get_salidas_material_filter_options,
     salida_resumen_lineas,
+    build_solicitud_alm01,
     build_informe_page_data,
     get_informe_material_filter_options,
     parse_informe_filters,
@@ -322,6 +323,23 @@ def materiales_salida_detalle(salida_id):
         tipo_labels=MATERIAL_TIPO_LABELS,
         salida_tipo_labels=SALIDA_TIPO_LABELS,
         resumen=salida_resumen_lineas(salida),
+    )
+
+
+@app.route('/materiales/salidas/<int:salida_id>/solicitud')
+@admin_required
+def materiales_salida_solicitud(salida_id):
+    from core.app import MaterialSalida
+
+    salida = (
+        salidas_base_query(_agencia_scope(), _ciudad_scope())
+        .filter(MaterialSalida.id == salida_id)
+        .first_or_404()
+    )
+    return render_template(
+        'materiales/salida_solicitud.html',
+        salida=salida,
+        solicitud=build_solicitud_alm01(salida),
     )
 
 
