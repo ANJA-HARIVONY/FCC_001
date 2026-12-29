@@ -28,8 +28,18 @@
 {% block content %}
 <div class="container-fluid px-0">
 <article class="alm-doc" lang="es" aria-label="Formulario ALM-01 – Solicitud de materiales">
-    <svg class="alm-doc__mark" viewBox="0 0 200 550" aria-hidden="true" focusable="false">
-        <path fill="currentColor" d="M0 0 200 120v130L0 110Z M0 190l48-30 100 62-48 30-50-30v50l150 100v90L0 350Z M0 440l48-30 82 52L0 550Z"/>
+    {# «XX» del logotipo CONEXXIA, girado 90° y con degradado hacia la derecha #}
+    <svg class="alm-doc__mark" viewBox="0 0 100 158" aria-hidden="true" focusable="false">
+        <defs>
+            <linearGradient id="alm-mark-gradient" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0">
+                <stop offset="0" stop-color="#f2b5aa"/>
+                <stop offset="0.25" stop-color="#f6cdc5"/>
+                <stop offset="0.5" stop-color="#fae3de"/>
+                <stop offset="0.7" stop-color="#fdf4f2"/>
+                <stop offset="0.85" stop-color="#fff"/>
+            </linearGradient>
+        </defs>
+        <path fill="url(#alm-mark-gradient)" d="M0 30.5 0 0 100 61 100 91.5Z M50 61 25 45.8 100 0 100 30.5Z M0 91.5 0 61 19.3 49.2 44.3 64.5Z M0 97 0 66.5 100 127.5 100 158Z M50 127.5 25 112.2 100 66.5 100 97Z M0 158 0 127.5 19.3 115.8 44.3 131Z"/>
     </svg>
 
     <div class="alm-doc__body">

@@ -5241,11 +5241,10 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
 .alm-doc__mark {
     position: absolute;
     z-index: -1;
-    left: 6mm;
+    left: 8mm;
     bottom: 8mm;
-    width: 52mm;
+    width: 100mm;
     height: auto;
-    color: #f9dcd6;
     pointer-events: none;
 }
 
@@ -5475,6 +5474,12 @@ html[data-app-theme="dark"] body.app-layout-v2 .salida-bl--app .form-control {
     .alm-doc {
         min-height: 0;
         padding: 1.25rem;
+    }
+
+    .alm-doc__mark {
+        left: 1rem;
+        bottom: 1rem;
+        width: 70%;
     }
 
     .alm-doc__body,
