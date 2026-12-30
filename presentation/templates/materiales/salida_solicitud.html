@@ -1,14 +1,22 @@
 {% extends "base.html" %}
+{% set ficha = instalacion if instalacion is defined and instalacion else none %}
+{% set doc_id = ficha.id if ficha else salida.id %}
 
-{% block title %}{{ _('Solicitud ALM-01') }} #{{ salida.id }}{% endblock %}
+{% block title %}{{ _('Solicitud ALM-01') }} #{{ doc_id }}{% endblock %}
 {% block page_icon %}<i class="fas fa-file-alt" aria-hidden="true"></i>{% endblock %}
-{% block page_title %}{{ _('Solicitud ALM-01') }} #{{ salida.id }}{% endblock %}
+{% block page_title %}{{ _('Solicitud ALM-01') }} #{{ doc_id }}{% endblock %}
 {% block page_subtitle %}{{ _('Solicitud de materiales para Administración') }}{% endblock %}
 
 {% block page_actions %}
+{% if ficha %}
+<a href="{{ url_for('instalaciones_detalle', instalacion_id=ficha.id) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ _('Volver') }}
+</a>
+{% else %}
 <a href="{{ url_for('materiales_salida_detalle', salida_id=salida.id) }}" class="btn btn-outline-secondary btn-sm">
     <i class="fas fa-arrow-left me-1" aria-hidden="true"></i>{{ _('Volver') }}
 </a>
+{% endif %}
 <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
     <i class="fas fa-print me-1" aria-hidden="true"></i>{{ _('Imprimir') }}
 </button>
@@ -17,9 +25,14 @@
 {% block page_breadcrumb %}
 <nav aria-label="breadcrumb" class="app-breadcrumb page-title-breadcrumb">
     <ol class="breadcrumb mb-0">
+        {% if ficha %}
+        <li class="breadcrumb-item"><a href="{{ url_for('instalaciones_hub') }}">{{ _('Instalaciones') }}</a></li>
+        <li class="breadcrumb-item"><a href="{{ url_for('instalaciones_detalle', instalacion_id=ficha.id) }}">#{{ ficha.id }}</a></li>
+        {% else %}
         <li class="breadcrumb-item"><a href="{{ url_for('materiales_hub') }}">{{ _('Materiales') }}</a></li>
         <li class="breadcrumb-item"><a href="{{ url_for('materiales_salidas') }}">{{ _('Salidas') }}</a></li>
         <li class="breadcrumb-item"><a href="{{ url_for('materiales_salida_detalle', salida_id=salida.id) }}">#{{ salida.id }}</a></li>
+        {% endif %}
         <li class="breadcrumb-item active" aria-current="page">ALM-01</li>
     </ol>
 </nav>

@@ -12,6 +12,7 @@ os.environ['WTF_CSRF_ENABLED'] = 'false'
 
 from flask_login import login_user  # noqa: E402
 from werkzeug.datastructures import MultiDict  # noqa: E402
+from werkzeug.exceptions import Forbidden, NotFound  # noqa: E402
 from werkzeug.security import generate_password_hash  # noqa: E402
 
 from core.app import (  # noqa: E402
@@ -41,6 +42,7 @@ from core.services.instalaciones_service import (  # noqa: E402
 )
 from core.services.materiales_service import (  # noqa: E402
     MaterialesValidationError,
+    build_solicitud_alm01_instalacion,
     clamp_list_per_page,
     create_salida,
 )
@@ -651,6 +653,8 @@ class InstalacionesPaginasTests(_InstalacionesBase):
         html = self._render('instalaciones_detalle', f'/instalaciones/{nueva.id}', instalacion_id=nueva.id)
         self.assertIn(f'/instalaciones/{nueva.id}/eliminar', html)
         self.assertIn('confirmEliminarInstalacionModal', html)
+        self.assertIn(f'/instalaciones/{nueva.id}/solicitud', html)
+        self.assertIn('Solicitud ALM-01', html)
 
         html = self._render('instalaciones_hub', '/instalaciones')
         self.assertIn(f'/instalaciones/{nueva.id}/eliminar', html)
@@ -685,6 +689,95 @@ class InstalacionesPaginasTests(_InstalacionesBase):
         html = self._render('materiales_salidas', '/materiales/salidas')
         self.assertIn('id="tipo_salida_incidencia"', html)
         self.assertNotIn('id="tipo_salida_instalacion"', html)
+
+    def _solicitud(self, instalacion_id, user=None):
+        with self.app.test_request_context(f'/instalaciones/{instalacion_id}/solicitud'):
+            login_user(user or self.admin)
+            html = self.app.view_functions['instalaciones_solicitud'](instalacion_id=instalacion_id)
+            if hasattr(html, 'get_data'):
+                html = html.get_data(as_text=True)
+            return html
+
+    def test_solicitud_alm01_instalacion(self):
+        inst = create_instalacion(self._form(
+            fecha='2026-12-29',
+            id_tecnico=str(self.tecnico_a.id),
+            id_client=str(self.client_a.id),
+            observaciones='Cambio <b>urgente</b>',
+            **{'material_id[]': [str(self.material.id)], 'cantidad[]': ['3']},
+        ), self.admin)
+        create_salida(self._form(
+            fecha='2026-12-29',
+            id_tecnico=str(self.tecnico_a.id),
+            id_client=str(self.client_a.id),
+            tipo_salida='instalacion',
+            id_instalacion=str(inst.id),
+            **{'material_id[]': [str(self.material.id)], 'cantidad[]': ['2']},
+        ), self.admin)
+        db.session.refresh(inst)
+        self.tecnico_a.firma_url = '/uploads/firmas/firma_tecnico.png'
+        db.session.commit()
+        try:
+            html = self._solicitud(inst.id)
+        finally:
+            self.tecnico_a.firma_url = None
+            db.session.commit()
+
+        self.assertIn('data-alm="numero">&nbsp;<', html)
+        self.assertIn('data-alm="fecha">29 / 12 / 2026<', html)
+        self.assertIn(f'data-alm="departamento">Departamento técnico – {self.tecnico_a.agencia.nombre}<', html)
+        self.assertIn('data-alm="responsable">admin_instala<', html)
+        self.assertIn(f'data-alm="finalidad">Instalación #{inst.id} – Cliente Alpha<', html)
+        self.assertIn('<td>ONU filtro</td>', html)
+        self.assertIn('<td class="alm-doc__qty">3</td>', html)
+        self.assertIn('<td class="alm-doc__qty">2</td>', html)
+        self.assertIn('Cambio &lt;b&gt;urgente&lt;/b&gt;', html)
+        self.assertIn('data-alm="solicitante">Tecnico Alpha<', html)
+        self.assertIn('firma_tecnico.png', html)
+        self.assertIn(f'/instalaciones/{inst.id}', html)
+        self.assertIn('Instalaciones', html)
+
+        datos = build_solicitud_alm01_instalacion(inst)
+        self.assertEqual(len(datos['lineas']), 2)
+
+        html = self._render('instalaciones_detalle', f'/instalaciones/{inst.id}', instalacion_id=inst.id)
+        self.assertIn(f'/instalaciones/{inst.id}/solicitud', html)
+
+    def test_solicitud_alm01_traslado_sin_material(self):
+        inst = create_traslado(self.client_b, self._form(
+            adresse='Nueva ALM', ville='Bata', fecha=date.today().isoformat(),
+            id_tecnico=str(self.tecnico_b.id),
+        ), self.admin)
+        html = self._solicitud(inst.id)
+        self.assertIn(f'data-alm="finalidad">Traslado #{inst.id} – Cliente Beta<', html)
+        self.assertIn('<td>&nbsp;</td>', html)
+
+        html = self._render('instalaciones_detalle', f'/instalaciones/{inst.id}', instalacion_id=inst.id)
+        self.assertIn(f'/instalaciones/{inst.id}/solicitud', html)
+
+    def test_solicitud_alm01_respeta_permisos(self):
+        inst = create_instalacion(self._form(
+            fecha=date.today().isoformat(),
+            id_tecnico=str(self.tecnico_a.id),
+            id_client=str(self.client_a.id),
+        ), self.admin)
+        with self.assertRaises(Forbidden):
+            self._solicitud(inst.id, self.tecnico_a)
+        otra = Agencia.query.filter(Agencia.id != self.admin.id_agencia).first()
+        if otra is None:
+            otra_ciudad = Ciudad.query.filter(Ciudad.id != self.admin.id_ciudad).first() or Ciudad.query.first()
+            otra = Agencia(nombre='Agencia ajena', id_ciudad=otra_ciudad.id)
+            db.session.add(otra)
+            db.session.commit()
+        ajeno = Operateur(
+            nom='admin_ajeno_inst', telephone='240100099', email='ajeno_inst@example.com',
+            mot_de_passe_hash='x', id_ciudad=otra.id_ciudad, id_agencia=otra.id,
+            role='admin', actif=True,
+        )
+        db.session.add(ajeno)
+        db.session.commit()
+        with self.assertRaises(NotFound):
+            self._solicitud(inst.id, ajeno)
 
 
 class BackfillTests(_InstalacionesBase):

@@ -298,6 +298,9 @@
 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">
     <i class="fas fa-print me-1" aria-hidden="true"></i>{{ _('Imprimir') }}
 </button>
+<a href="{{ url_for('instalaciones_solicitud', instalacion_id=ficha.id) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-file-alt me-1" aria-hidden="true"></i>{{ _('Solicitud ALM-01') }}
+</a>
 <a href="{{ url_for('instalaciones_modificar', instalacion_id=ficha.id) }}" class="btn btn-outline-primary btn-sm">
     <i class="fas fa-edit me-1" aria-hidden="true"></i>{{ _('Modificar') }}
 </a>

@@ -24,6 +24,7 @@ from core.app import (
 )
 from core.services.materiales_service import (
     MaterialesValidationError,
+    build_solicitud_alm01_instalacion,
     clamp_list_per_page,
 )
 from core.services.instalaciones_service import (
@@ -126,6 +127,17 @@ def instalaciones_nueva():
 def instalaciones_detalle(instalacion_id):
     instalacion = _instalacion_or_404(instalacion_id)
     return render_template('materiales/salida_detalle.html', instalacion=instalacion)
+
+
+@app.route('/instalaciones/<int:instalacion_id>/solicitud')
+@admin_required
+def instalaciones_solicitud(instalacion_id):
+    instalacion = _instalacion_or_404(instalacion_id)
+    return render_template(
+        'materiales/salida_solicitud.html',
+        instalacion=instalacion,
+        solicitud=build_solicitud_alm01_instalacion(instalacion),
+    )
 
 
 @app.route('/instalaciones/<int:instalacion_id>/modificar', methods=['GET', 'POST'])

@@ -557,44 +557,75 @@ def salida_resumen_lineas(salida):
     return ', '.join(parts) if parts else '—'
 
 
-def build_solicitud_alm01(salida):
-    """Datos prerrellenados del formulario ALM-01 (Solicitud de materiales)."""
+def _alm01_departamento(destinatario):
     from core.app import categoria_operateur_label
 
-    destinatario = salida.tecnico
-    departamento = ''
-    if destinatario:
-        if destinatario.categoria == 'tecnico':
-            departamento = 'Departamento técnico'
-        else:
-            departamento = categoria_operateur_label(destinatario.categoria)
-        if destinatario.agencia and destinatario.agencia.nombre:
-            departamento = f'{departamento} – {destinatario.agencia.nombre}'
+    if not destinatario:
+        return ''
+    if destinatario.categoria == 'tecnico':
+        departamento = 'Departamento técnico'
+    else:
+        departamento = categoria_operateur_label(destinatario.categoria)
+    if destinatario.agencia and destinatario.agencia.nombre:
+        departamento = f'{departamento} – {destinatario.agencia.nombre}'
+    return departamento
 
+
+def _alm01_lineas(lineas):
+    rows = []
+    for linea in lineas or []:
+        material = linea.material
+        descripcion = material.nombre if material else '—'
+        if material and material.modelo:
+            descripcion = f'{descripcion} ({material.modelo})'
+        rows.append({'descripcion': descripcion, 'cantidad': linea.cantidad})
+    return rows
+
+
+def _alm01_payload(fecha, destinatario, responsable, finalidad, lineas, observaciones):
+    return {
+        'fecha': fecha,
+        'departamento': _alm01_departamento(destinatario),
+        'responsable': responsable.nom if responsable else '',
+        'finalidad': finalidad,
+        'lineas': _alm01_lineas(lineas),
+        'observaciones': (observaciones or '').strip(),
+        'solicitante': destinatario.nom if destinatario else '',
+        'firma_src': destinatario.firma_src if destinatario else None,
+    }
+
+
+def build_solicitud_alm01(salida):
+    """Datos prerrellenados del formulario ALM-01 (Solicitud de materiales)."""
     finalidad = SALIDA_TIPO_LABELS.get(salida.tipo_salida, salida.tipo_salida or '')
     if salida.tipo_salida == 'instalacion' and salida.id_instalacion:
         finalidad = f'{finalidad} #{salida.id_instalacion}'
     if salida.client and salida.client.nom:
         finalidad = f'{finalidad} – {salida.client.nom}'
+    return _alm01_payload(
+        salida.fecha,
+        salida.tecnico,
+        salida.registrado_por,
+        finalidad,
+        salida.lineas,
+        salida.observaciones,
+    )
 
-    lineas = []
-    for linea in salida.lineas:
-        material = linea.material
-        descripcion = material.nombre if material else '—'
-        if material and material.modelo:
-            descripcion = f'{descripcion} ({material.modelo})'
-        lineas.append({'descripcion': descripcion, 'cantidad': linea.cantidad})
 
-    return {
-        'fecha': salida.fecha,
-        'departamento': departamento,
-        'responsable': salida.registrado_por.nom if salida.registrado_por else '',
-        'finalidad': finalidad,
-        'lineas': lineas,
-        'observaciones': (salida.observaciones or '').strip(),
-        'solicitante': destinatario.nom if destinatario else '',
-        'firma_src': destinatario.firma_src if destinatario else None,
-    }
+def build_solicitud_alm01_instalacion(instalacion):
+    """ALM-01 de la ficha de instalación: todo el material entregado."""
+    tipo_label = 'Traslado' if instalacion.tipo == 'traslado' else 'Instalación'
+    finalidad = f'{tipo_label} #{instalacion.id}'
+    if instalacion.client and instalacion.client.nom:
+        finalidad = f'{finalidad} – {instalacion.client.nom}'
+    return _alm01_payload(
+        instalacion.fecha,
+        instalacion.tecnico,
+        instalacion.registrado_por,
+        finalidad,
+        instalacion.lineas_material,
+        instalacion.observaciones,
+    )
 
 
 def get_client_material_rows(client_id, agencia_id=None, ciudad_id=None):
